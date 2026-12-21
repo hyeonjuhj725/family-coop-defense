@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>가족협동디펜스</title>
+<style>
+  :root {
+    --bg: #fff8ee;
+    --panel: rgba(255, 251, 242, 0.96);
+    --ink: #3c2a1e;
+    --ink-soft: #785d48;
+    --accent: #ff7b54;
+    --accent-2: #ffb26b;
+    --gold: #f5b301;
+    --wood: #9e6f44;
+    --wood-dark: #6e4826;
+    --border: rgba(110, 72, 38, 0.22);
+    --font-title: 'Jua', Pretendard, sans-serif;
+    --font-body: Pretendard, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #2c2017;
+    font-family: var(--font-body); color: var(--ink);
+  }
+
+  .app {
+    position: relative; width: 100%; max-width: 480px; height: 100dvh;
+    margin: 0 auto; overflow: hidden; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .hidden { display: none !important; }
+
+  /* Start Screen */
+  .start-screen {
+    background: linear-gradient(180deg, #3a2052 0%, #6b3e7c 42%, #f8e2c0 100%);
+    gap: 8px;
+    overflow-y: auto;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  }
+  .start-title-wrap {
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 249, 236, 0.96), rgba(255, 240, 214, 0.94));
+    border: 2.5px solid #fff;
+    border-radius: 20px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 20px rgba(45, 22, 58, 0.25);
+    flex-shrink: 0;
+  }
+  .start-hero-frame {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 24px rgba(32, 14, 48, 0.35);
+    background: #2b173c;
+    flex-shrink: 0;
+  }
+  .start-hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 36vh;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .start-sub { font-size: 12px; font-weight: 700; color: #8c4a6e; letter-spacing: 0.4px; }
+  .start-title {
+    margin: 2px 0 0;
+    font-family: var(--font-title);
+    font-size: 34px;
+    line-height: 1.15;
+    color: #4b2c1d;
+    text-shadow: 0 2px 0 #fff;
+  }
+  .player-lv-bar {
+    background: rgba(255, 250, 238, 0.94);
+    border: 2px solid #ffd57a;
+    border-radius: 14px;
+    padding: 7px 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+  }
+  .player-lv-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 800; color: #5b2e13; margin-bottom: 4px;
+  }
+  .player-lv-track {
+    height: 8px; background: #e8d8c3; border-radius: 999px; overflow: hidden;
+  }
+  .player-lv-fill {
+    height: 100%; background: linear-gradient(90deg, #ffaf36, #ff6d3b); border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .start-menu {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    background: rgba(255, 250, 240, 0.92);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: 0 12px 32px rgba(25, 14, 34, 0.35);
+    backdrop-filter: blur(8px);
+  }
+  .menu-btn {
+    min-height: 48px; border: none; border-radius: 16px;
+    font-family: var(--font-title); font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.12s ease;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+  }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
+  .menu-btn.primary { grid-column: 1 / -1; background: linear-gradient(180deg, #ff8f5c, #f05d36); color: #fff; font-size: 19px; min-height: 54px; }
+  .menu-btn.coop { grid-column: 1 / -1; background: linear-gradient(180deg, #5eb8ff, #368ce2); color: #fff; font-size: 17px; }
+  .menu-btn.soft { background: #fff3de; color: #5b3d25; border: 1.5px solid #e2c79d; font-size: 14px; }
+  .diff-bar {
+    grid-column: 1 / -1;
+    display: flex; gap: 6px;
+    background: #f3e4cb; border-radius: 14px; padding: 5px;
+  }
+  .diff-btn {
+    flex: 1; padding: 8px 4px; border: none; border-radius: 10px;
+    background: transparent; color: #6b4c30; font-family: var(--font-title);
+    font-size: 13px; cursor: pointer;
+  }
+  .diff-btn.active { background: #ff7e47; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  .diff-btn.locked { opacity: 0.52; }
+  .start-bottom-fabs {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .gacha-fab {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 16px; border: 2px solid #fff3c4; border-radius: 999px;
+    background: linear-gradient(135deg, #ff7e47, #ffb338); color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;
+    box-shadow: 0 5px 0 #b85314, 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+  .gacha-fab:active { transform: translateY(2px); box-shadow: 0 3px 0 #b85314; }
+  .rune-fab {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 16px; border: 2px solid #e6d4ff; border-radius: 999px;
+    background: linear-gradient(135deg, #7c4dff, #b46cff); color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;
+    box-shadow: 0 5px 0 #4d28a8, 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+  .rune-fab.locked {
+    background: linear-gradient(135deg, #6e637d, #8d829c);
+    border-color: #d6cee0;
+    box-shadow: 0 5px 0 #473f54, 0 8px 18px rgba(0, 0, 0, 0.25);
+  }
+  .rune-fab:active { transform: translateY(2px); }
+  .gacha-badge {
+    background: #fff; color: #c44a10; font-family: 'Pretendard', sans-serif;
+    font-weight: 800; font-size: 12px; padding: 2px 7px; border-radius: 999px;
+  }
+  .artifact-pull-card {
+    background: linear-gradient(135deg, #fff5df, #ffe5ba);
+    border: 2px solid #ffb947; border-radius: 16px; padding: 12px;
+    text-align: center; margin-bottom: 10px;
+  }
+
+  /* Game HUD */
+  .hud-top {
+    position: relative; z-index: 20;
+    background: linear-gradient(180deg, #5d3e24, #472e19);
+    color: #fff8eb;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+  .hud-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px; padding: 4px 8px;
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .hud-pill.gold { background: rgba(245, 179, 1, 0.24); border-color: rgba(255, 214, 92, 0.5); color: #ffe57f; }
+  .hud-pill.danger { background: rgba(217, 45, 45, 0.92); border-color: #ffd0d0; color: #fff; animation: dangerPulse 0.8s infinite alternate; }
+  @keyframes dangerPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .hud-icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 16px; cursor: pointer;
+    display: grid; place-items: center;
+  }
+
+  .boss-bar-wrap {
+    background: rgba(0, 0, 0, 0.35); border-radius: 10px; padding: 4px 8px;
+    border: 1px solid rgba(255, 180, 220, 0.35);
+  }
+  .boss-bar-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #ffd6f6; margin-bottom: 3px; }
+  .boss-bar-track { width: 100%; height: 9px; background: rgba(255, 255, 255, 0.15); border-radius: 999px; overflow: hidden; }
+  .boss-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #b832ff, #ff4b8b); transition: width 0.15s linear; }
+
+  /* Battlefield */
+  .battlefield {
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
+    background: url('assets/bg-village.png') center / cover no-repeat;
+    touch-action: none;
+  }
+  .arena-layer { position: absolute; inset: 0; }
+  #monsterLayer { pointer-events: none; z-index: 10; }
+  .path-track {
+    position: absolute; left: 7%; top: 9%; width: 86%; height: 82%;
+    border: 24px solid rgba(236, 213, 174, 0.72);
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 2px rgba(130, 95, 58, 0.25), 0 0 0 2px rgba(130, 95, 58, 0.25);
+    pointer-events: none;
+  }
+  .unit-grid {
+    position: absolute; left: 15.5%; top: 18%; width: 69%; height: 64%;
+    z-index: 12;
+    display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr);
+    gap: 3px; padding: 4px;
+    background: rgba(255, 250, 236, 0.28);
+    border-radius: 16px;
+    border: 2px dashed rgba(255, 255, 255, 0.55);
+    touch-action: none;
+  }
+  .drag-ghost {
+    position: fixed; width: 52px; height: 52px; z-index: 999;
+    pointer-events: none; transform: translate(-50%, -65%) scale(1.18);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  }
+  .slot {
+    position: relative; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none;
+  }
+  .slot.selected {
+    background: rgba(255, 234, 150, 0.58);
+    border: 2px solid #ff7b54;
+    box-shadow: 0 0 10px rgba(255, 123, 84, 0.55);
+  }
+  .slot.merge-target {
+    background: rgba(154, 245, 166, 0.55);
+    border: 2px dashed #259b3e;
+  }
+  .unit-node {
+    position: relative; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.12s ease;
+  }
+  .unit-node.attacking { animation: unitStrike 0.22s ease-out; }
+  @keyframes unitStrike {
+    0% { transform: scale(1) translateY(0); }
+    45% { transform: scale(1.26) translateY(-6px) rotate(-8deg); }
+    100% { transform: scale(1) translateY(0) rotate(0deg); }
+  }
+  .atk-shot {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1;
+    pointer-events: none;
+    transition: left 0.14s linear, top 0.14s linear, transform 0.14s ease, opacity 0.14s ease;
+  }
+  .skill-ring {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    border: 3px solid #fff;
+    transform: translate(-50%, -50%) scale(0.4);
+    pointer-events: none;
+    animation: skillRingAnim 0.34s ease-out forwards;
+  }
+  @keyframes skillRingAnim {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+  }
+  .hit-burst {
+    position: absolute; font-size: 16px; transform: translate(-50%, -50%) scale(0.6);
+    pointer-events: none;
+    animation: hitBurstAnim 0.28s ease-out forwards;
+  }
+  @keyframes hitBurstAnim {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+    100% { opacity: 0; transform: translate(-50%, -70%) scale(1.35); }
+  }
+  .mine-scene-box {
+    background: linear-gradient(180deg, #281e36 0%, #3d2c4a 65%, #5b4330 100%);
+    border: 2px solid #7d6346; border-radius: 16px;
+    padding: 12px 10px; margin-bottom: 10px;
+    min-height: 76px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    position: relative; overflow: hidden; color: #fff4d6;
+  }
+  .miner-worker-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .miner-worker {
+    display: inline-flex; flex-direction: column; align-items: center;
+    font-size: 24px; line-height: 1;
+    animation: minerSwing 0.65s ease-in-out infinite alternate;
+  }
+  @keyframes minerSwing {
+    0% { transform: translateY(0) rotate(-8deg); }
+    100% { transform: translateY(-4px) rotate(10deg); }
+  }
+  @keyframes minerPatrol {
+    0%   { left: 28px; transform: scaleX(1); }
+    40%  { left: calc(100% - 64px); transform: scaleX(1) rotate(10deg); }
+    52%  { left: calc(100% - 62px); transform: scaleX(1) rotate(-18deg); }
+    62%  { left: calc(100% - 62px); transform: scaleX(-1) rotate(0deg); }
+    100% { left: 28px; transform: scaleX(-1); }
+  }
+  .battle-mine-strip {
+    background: linear-gradient(90deg, #4b3523 0%, #2b1f3b 45%, #1d1429 100%);
+    border-top: 2px solid #8a6d4b;
+    padding: 6px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: #ffe8a3; font-size: 12px; font-weight: 800; cursor: pointer;
+    z-index: 18; flex-shrink: 0; overflow: hidden;
+  }
+  .battle-mine-tunnel {
+    position: relative; flex: 1; min-width: 140px;
+  }
+  .battle-mine-lane {
+    position: relative; height: 26px;
+    background: rgba(0, 0, 0, 0.28); border-radius: 999px;
+    border: 1px solid rgba(255, 224, 140, 0.22);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px; overflow: hidden;
+  }
+  .battle-mine-worker {
+    position: absolute; left: 28px; font-size: 14px; line-height: 1;
+    animation: minerPatrol 2.4s ease-in-out infinite;
+  }
+  .unit-node.stunned { filter: grayscale(0.75); opacity: 0.72; }
+  .unit-svg { width: 90%; height: 84%; display: block; pointer-events: none; object-fit: contain; }
+  .unit-lock {
+    position: absolute; top: 1px; right: 1px; font-size: 10px;
+    background: rgba(40, 26, 16, 0.75); color: #fff; border-radius: 6px; padding: 0 2px;
+  }
+  .unit-tier-dot {
+    position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+    font-size: 8.5px; font-weight: 800; color: #fff;
+    background: rgba(60, 42, 30, 0.78); padding: 0 4px; border-radius: 999px;
+    white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .aura-rare { box-shadow: inset 0 0 10px rgba(72, 204, 112, 0.65); }
+  .aura-hero { box-shadow: inset 0 0 12px rgba(68, 147, 255, 0.75); }
+  .aura-legend { box-shadow: inset 0 0 14px rgba(176, 86, 255, 0.85), 0 0 8px rgba(176, 86, 255, 0.6); }
+  .aura-mythic { box-shadow: inset 0 0 16px rgba(255, 198, 40, 0.95), 0 0 12px rgba(255, 200, 40, 0.85); }
+
+  /* Monsters & FX */
+  .monster-node {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .m-hp-track { width: 32px; height: 4px; background: rgba(0, 0, 0, 0.45); border-radius: 999px; overflow: hidden; margin-bottom: 1px; }
+  .m-hp-fill { height: 100%; background: #ff5964; }
+  .monster-svg { width: 42px; height: 42px; display: block; object-fit: contain; }
+  .monster-node.boss .monster-svg { width: 66px; height: 66px; }
+  .monster-node.boss .m-hp-track { width: 52px; height: 6px; }
+
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+  .proj {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 6px currentColor;
+  }
+  .pop-text {
+    position: absolute; transform: translate(-50%, -50%);
+    font-family: var(--font-title); font-size: 13px; color: #ffe066;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    animation: popFloat 0.75s ease-out forwards;
+  }
+  @keyframes popFloat {
+    0% { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1.1); }
+  }
+
+  .banner-alert {
+    position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
+    z-index: 30; pointer-events: none; text-align: center;
+    padding: 10px 20px; border-radius: 20px;
+    font-family: var(--font-title); font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, rgba(255, 180, 28, 0.96), rgba(240, 88, 36, 0.96));
+    border: 2px solid #fff8d6;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: bannerPop 1.8s ease forwards;
+  }
+  .banner-alert.boss-warn { background: linear-gradient(135deg, rgba(132, 34, 196, 0.96), rgba(214, 38, 108, 0.96)); }
+  @keyframes bannerPop {
+    0% { opacity: 0; transform: translate(-50%, -40%) scale(0.7); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
+  }
+
+  /* Co-op Partner Strip */
+  .coop-strip {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    z-index: 16; background: rgba(34, 52, 78, 0.85); color: #e8f4ff;
+    border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(140, 200, 255, 0.45); white-space: nowrap;
+  }
+
+  /* Bottom Bar */
+  .hud-bottom {
+    position: relative; z-index: 20;
+    background: linear-gradient(180deg, #684426, #4b2f17);
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr 1fr; gap: 5px;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .act-btn {
+    min-height: 48px; border: none; border-radius: 14px;
+    font-family: var(--font-title); font-size: 13px; color: #fff;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.15; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+  }
+  .act-btn:active { transform: translateY(2px); }
+  .act-btn.summon { background: linear-gradient(180deg, #ff9948, #e85a2a); font-size: 15px; }
+  .act-btn.summon:disabled { opacity: 0.45; }
+  .act-btn.info { background: #7b5b43; }
+  .act-btn.dex { background: #4a8a68; }
+  .act-btn.lock { background: #5a6a8a; }
+  .act-btn.lock.active { background: #d6981d; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(25, 15, 10, 0.62); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    width: 100%; max-height: 85dvh; overflow-y: auto;
+    background: #fffaf0; border: 2.5px solid #d4b288; border-radius: 24px;
+    padding: 18px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-title { margin: 0; font-family: var(--font-title); font-size: 21px; color: #472e19; }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: #efe2cc; color: #472e19; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+
+  .dex-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .dex-tab {
+    flex: 1; padding: 8px 6px; border: none; border-radius: 10px;
+    background: #efe2cb; color: #5b432b; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .dex-tab.active { background: #ff8e47; color: #fff; }
+  .dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dex-item {
+    background: #fff; border: 1.5px solid #ead8bc; border-radius: 14px;
+    padding: 8px 6px; text-align: center; cursor: pointer;
+  }
+  .dex-item.locked { background: #ede4d6; opacity: 0.55; }
+  .dex-item.locked svg, .dex-item.locked img { filter: brightness(0) opacity(0.10) blur(1.2px); }
+  .dex-name { font-size: 11.5px; font-weight: 800; margin-top: 3px; }
+  .dex-rar { font-size: 10px; font-weight: 700; color: #7e6148; }
+
+  .stat-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .stat-table td { padding: 6px 4px; border-bottom: 1px solid #efe3d0; }
+  .stat-table td:first-child { color: #7a5c44; font-weight: 700; width: 38%; }
+
+  .primary-pill-btn {
+    width: 100%; min-height: 46px; border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #ff8f5c, #f05d36); color: #fff;
+    font-family: var(--font-title); font-size: 16px; cursor: pointer; margin-top: 8px;
+  }
+  .input-box {
+    width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid #d4b288;
+    padding: 0 12px; font-size: 16px; font-weight: 700; text-align: center;
+    background: #fff; color: #3c2a1e; margin: 8px 0;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid #efe3d0; font-weight: 700;
+  }
+  .toggle-btn {
+    padding: 6px 14px; border-radius: 999px; border: none; font-weight: 800; cursor: pointer;
+    background: #3d9a5c; color: #fff;
+  }
+  .toggle-btn.off { background: #b5a697; }
+  .settings-top-fab {
+    position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
+    z-index: 6; border: 1.5px solid rgba(255,255,255,0.65);
+    background: rgba(255,248,236,0.88); color: #4b2c1d;
+    border-radius: 999px; padding: 7px 12px;
+    font-family: 'Jua', sans-serif; font-size: 13.5px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+  }
+  .attend-top-fab {
+    position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px;
+    z-index: 6; border: 1.5px solid rgba(255,243,196,0.85);
+    background: rgba(255,248,236,0.92); color: #9c4100;
+    border-radius: 999px; padding: 7px 12px;
+    font-family: 'Jua', sans-serif; font-size: 13.5px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1. Start Screen -->
+  <section class="screen start-screen" id="startScreen">
+    <button class="attend-top-fab" id="btnStartAttend">🎁 출석체크 <span id="attendAlertDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
+    <button class="settings-top-fab" id="btnStartSettings">⚙️ 설정</button>
+    <div class="start-title-wrap">
+      <div class="start-sub">우리 가족 총출동! 랜덤 진화 타워디펜스</div>
+      <h1 class="start-title">가족협동디펜스</h1>
+    </div>
+
+    <div class="player-lv-bar" id="playerLvBar">
+      <div class="player-lv-top">
+        <span id="playerLvLabel">⭐ Lv.1 · 전체 공격력 +0%</span>
+        <span id="playerGoldLabel" style="color:#ffe57f;">🪙 0</span>
+        <span id="playerXpLabel">0 / 2000 EXP</span>
+      </div>
+      <div class="player-lv-track"><div class="player-lv-fill" id="playerLvFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="start-hero-frame">
+      <img src="assets/title-hero.png" alt="가족협동디펜스 메인 일러스트" class="start-hero-img" draggable="false">
+    </div>
+
+    <div class="start-menu">
+      <div class="diff-bar hidden" id="diffBar">
+        <button class="diff-btn active" data-diff="normal">😊 일반</button>
+        <button class="diff-btn" data-diff="hard">🔥 어려움</button>
+        <button class="diff-btn" data-diff="dark">😈 흑화</button>
+      </div>
+      <button class="menu-btn primary" id="btnSoloStart">🎮 게임 시작</button>
+      <button class="menu-btn soft" id="btnStartDex">📖 도감 (가족·적·유물)</button>
+      <button class="menu-btn soft" id="btnStartQuests">📅 일일·월간 미션 <span id="questAlertDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
+      <button class="menu-btn soft" id="btnStartWaveReward">🏆 웨이브 보상 <span id="waveRewardDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
+    </div>
+
+    <div class="start-bottom-fabs">
+      <button class="gacha-fab" id="btnStartGacha">🎟️ 뽑기 <span class="gacha-badge" id="gachaTicketBadge">0</span></button>
+      <button class="rune-fab locked" id="btnStartRune">🔒 룬 (Lv.5)</button>
+    </div>
+  </section>
+
+  <!-- 2. Battle Screen -->
+  <section class="screen hidden" id="battleScreen">
+    <header class="hud-top">
+      <div class="hud-row">
+        <span class="hud-pill" id="hudWave">🌊 웨이브 1 / 50</span>
+        <span class="hud-pill gold" id="hudGold">🪙 50</span>
+        <button class="hud-pill" id="btnMineHud" style="cursor:pointer;border:none;">⛏️0 · 💎0</button>
+        <span class="hud-pill" id="hudMonsters">👾 0 / 100</span>
+        <button class="hud-pill" id="btnBattleRetreat" style="cursor:pointer;border:none;background:rgba(255,90,90,0.32);color:#ffe2e2;">🏃 후퇴</button>
+        <button class="hud-icon-btn" id="btnBattleSettings" aria-label="설정">⚙️</button>
+      </div>
+      <div class="boss-bar-wrap hidden" id="bossBarWrap">
+        <div class="boss-bar-label">
+          <span id="bossNameLabel">👑 흑화된 엄마</span>
+          <span id="bossHpText">0 / 0</span>
+        </div>
+        <div class="boss-bar-track"><div class="boss-bar-fill" id="bossBarFill"></div></div>
+      </div>
+    </header>
+
+    <main class="battlefield" id="battlefield">
+      <div class="coop-strip hidden" id="coopStrip">🤝 협동 방: - | 파트너 대기중</div>
+      <div class="arena-layer">
+        <div class="path-track"></div>
+        <div class="unit-grid" id="unitGrid"></div>
+      </div>
+      <div class="arena-layer" id="monsterLayer"></div>
+      <div class="fx-layer" id="fxLayer"></div>
+    </main>
+
+    <div class="battle-mine-strip hidden" id="battleMineStrip"></div>
+
+    <footer class="hud-bottom">
+      <button class="act-btn summon" id="btnSummon">
+        <span>👶 소환</span>
+        <small id="summonCostLabel">10 골드</small>
+      </button>
+      <button class="act-btn dex" id="btnBattleMission">🎯 미션</button>
+      <button class="act-btn dex" id="btnBattleDex">📖 도감</button>
+      <button class="act-btn lock" id="btnLockToggle">🔓 잠금</button>
+      <button class="act-btn" id="btnUnitDelete" style="background:linear-gradient(180deg,#e06767,#b63f3f);">🗑️ 삭제</button>
+    </footer>
+  </section>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">제목</h2>
+        <button class="close-btn" id="modalCloseBtn">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  // =========================================================================
+  // 1. Configurable Balance & Game Constants
+  // =========================================================================
+  const CONFIG = {
+    START_GOLD: 60,
+    AUTO_GOLD_INTERVAL_MS: 5000,
+    AUTO_GOLD_AMOUNT: 1,
+    SUMMON_COST: 10,
+    MAX_SLOTS: 30,
+    MAX_WAVES: 50,
+    DEFEAT_MONSTER_LIMIT: 100,
+    ADULT_PROBS: [
+      { rarity: '일반', weight: 55, mult: 1.0, aura: '흰색', color: '#ffffff' },
+      { rarity: '희귀', weight: 25, mult: 1.5, aura: '초록색', color: '#4cd97b' },
+      { rarity: '영웅', weight: 12, mult: 2.0, aura: '파란색', color: '#4da3ff' },
+      { rarity: '전설', weight: 6,  mult: 3.0, aura: '보라색 마법진', color: '#b85cff' },
+      { rarity: '신화', weight: 2,  mult: 5.0, aura: '황금빛 마법진', color: '#ffc833' }
+    ]
+  };
+
+  // =========================================================================
+  // 2. Character Catalog (Growth 1~5, Adult 5 Rarities, Elder 4)
+  // =========================================================================
+  const CHARACTERS = {
+    // 1~5 Growth
+    newborn:  { id:'newborn',  name:'신생아', stage:1, rarity:'성장', atk:8,  spd:1.1, range:28, skill:'울음 음파 (이속 15% 감소)', weapon:'sound', hair:'#7d4e2d', skin:'#ffdfc4', outfit:'#8ad4ff', hat:'none', prob:'소환' },
+    baby:     { id:'baby',     name:'아기',   stage:2, rarity:'성장', atk:16, spd:1.2, range:32, skill:'젖병 원거리 발사', weapon:'bottle', hair:'#7d4e2d', skin:'#ffdfc4', outfit:'#ffd082', hat:'none', prob:'합성' },
+    toddler:  { id:'toddler',  name:'유아',   stage:3, rarity:'성장', atk:30, spd:1.3, range:35, skill:'장난감 블록 던지기', weapon:'block', hair:'#6e4225', skin:'#ffe0c8', outfit:'#9ce38a', hat:'cap', prob:'합성' },
+    child:    { id:'child',    name:'어린이', stage:4, rarity:'성장', atk:55, spd:1.4, range:38, skill:'장난감 로봇 연속 공격', weapon:'robot', hair:'#5c351e', skin:'#ffdfc4', outfit:'#ff8d6b', hat:'none', prob:'합성' },
+    teen:     { id:'teen',     name:'청소년', stage:5, rarity:'성장', atk:95, spd:1.6, range:42, skill:'게임패드 빠른 에너지탄', weapon:'gamepad', hair:'#3d2b24', skin:'#ffe1c9', outfit:'#5a78ff', hat:'hood', prob:'합성' },
+
+    // Adult Normal (55%)
+    mom:      { id:'mom',      name:'엄마',      stage:6, rarity:'일반', atk:140, spd:1.3, range:42, skill:'프라이팬 범위 공격', weapon:'pan', hair:'#5a3525', skin:'#ffe2cb', outfit:'#ff8aa8', hat:'none', prob:'18.3%' },
+    dad:      { id:'dad',      name:'아빠',      stage:6, rarity:'일반', atk:135, spd:1.7, range:48, skill:'리모컨 원거리 연속 공격', weapon:'remote', hair:'#352b27', skin:'#f7d3b5', outfit:'#6594e8', hat:'none', prob:'18.3%' },
+    bro:      { id:'bro',      name:'대학생 형', stage:6, rarity:'일반', atk:138, spd:1.5, range:45, skill:'아이스커피 각성 연타', weapon:'coffee', hair:'#6b4226', skin:'#ffe2cb', outfit:'#8ecae6', hat:'none', prob:'18.3%' },
+
+    // Adult Rare (30%)
+    aunt_p:   { id:'aunt_p',   name:'고모',   stage:6, rarity:'희귀', atk:210, spd:1.4, range:44, skill:'핸드백 치명타 (2배 확률)', weapon:'bag', hair:'#70323e', skin:'#ffe3cd', outfit:'#e072a4', hat:'none', prob:'7.5%' },
+    aunt_m:   { id:'aunt_m',   name:'이모',   stage:6, rarity:'희귀', atk:195, spd:1.6, range:46, skill:'헤어드라이어 바람 넉백', weapon:'dryer', hair:'#a85c32', skin:'#ffe3cd', outfit:'#70d6b2', hat:'none', prob:'7.5%' },
+    uncle_p:  { id:'uncle_p',  name:'삼촌',   stage:6, rarity:'희귀', atk:200, spd:2.0, range:46, skill:'게임패드 고속 에너지 연사', weapon:'gamepad', hair:'#2f3b52', skin:'#f7d4b6', outfit:'#52b7ff', hat:'cap', prob:'7.5%' },
+    uncle_m:  { id:'uncle_m',  name:'외삼촌', stage:6, rarity:'희귀', atk:205, spd:1.3, range:55, skill:'낚싯대 몬스터 뒤로 당기기', weapon:'rod', hair:'#4f3c2d', skin:'#f5d0b0', outfit:'#73a857', hat:'bucket', prob:'7.5%' },
+
+    // Adult Hero (15%)
+    u_aunt_p: { id:'u_aunt_p', name:'고모부', stage:6, rarity:'영웅', atk:290, spd:1.4, range:48, skill:'골프채 강력한 밀치기', weapon:'golf', hair:'#383842', skin:'#f4cfa8', outfit:'#3d8b6b', hat:'visor', prob:'3.75%' },
+    u_aunt_m: { id:'u_aunt_m', name:'이모부', stage:6, rarity:'영웅', atk:280, spd:1.5, range:50, skill:'카메라 플래시 기절 (1.2초)', weapon:'camera', hair:'#4a382c', skin:'#f6d2b4', outfit:'#8c6ce8', hat:'none', prob:'3.75%' },
+    aunt_sp:  { id:'aunt_sp',  name:'숙모',   stage:6, rarity:'영웅', atk:285, spd:1.6, range:48, skill:'청소기 몬스터 끌어당기기', weapon:'vacuum', hair:'#6e4135', skin:'#ffe3cd', outfit:'#ff9a52', hat:'none', prob:'3.75%' },
+    aunt_sm:  { id:'aunt_sm',  name:'외숙모', stage:6, rarity:'영웅', atk:295, spd:1.5, range:50, skill:'거품기 거품 광역 마법', weapon:'whisk', hair:'#8f4d6e', skin:'#ffe3cd', outfit:'#b37dff', hat:'none', prob:'3.75%' },
+
+    // Adult Legend (4%)
+    super_mom:{ id:'super_mom',name:'슈퍼맘', stage:6, rarity:'전설', atk:460, spd:1.7, range:55, skill:'황금 프라이팬 & 붉은 망토 광역', weapon:'goldpan', hair:'#662436', skin:'#ffe4cf', outfit:'#e83f5b', hat:'cape_red', prob:'2%' },
+    super_dad:{ id:'super_dad',name:'슈퍼대디',stage:6,rarity:'전설', atk:450, spd:1.8, range:58, skill:'푸른 망토 번개 망치 연쇄 번개', weapon:'hammer', hair:'#28375c', skin:'#f7d4b6', outfit:'#2f74e8', hat:'cape_blue', prob:'2%' },
+
+    // Adult Mythic (1%)
+    myth_mom: { id:'myth_mom', name:'가족의 수호신 엄마', stage:6, rarity:'신화', atk:780, spd:2.0, range:68, skill:'마법 날개 광역 & 아군 공격력 +25%', weapon:'wand_mom', hair:'#ff8eb8', skin:'#ffe7d6', outfit:'#ffffff', hat:'crown_pink', prob:'0.5%' },
+    myth_dad: { id:'myth_dad', name:'가족의 수호신 아빠', stage:6, rarity:'신화', atk:760, spd:1.9, range:68, skill:'거대 방패·날개 & 아군 보호막(기절방어)', weapon:'shield_dad', hair:'#ffe380', skin:'#f9d9be', outfit:'#3d7eff', hat:'armor_gold', prob:'0.5%' },
+
+    // Elder (Merge 2 identical Normal Adults)
+    grandma_p:{ id:'grandma_p',name:'할머니',   stage:7, rarity:'노인', atk:360, spd:1.5, range:52, skill:'국자 타격 & 주변 아군 공격력 +18%', weapon:'ladle', hair:'#dcdcdc', skin:'#f7d6be', outfit:'#c8749c', hat:'bun', prob:'엄마+엄마' },
+    grandpa_p:{ id:'grandpa_p',name:'할아버지', stage:7, rarity:'노인', atk:370, spd:1.4, range:52, skill:'지팡이 강타 & 몬스터 기절', weapon:'cane', hair:'#d8d8d8', skin:'#f2cca8', outfit:'#7a6452', hat:'glasses', prob:'아빠+아빠' },
+    grandma_m:{ id:'grandma_m',name:'외할머니', stage:7, rarity:'노인', atk:350, spd:1.6, range:54, skill:'요리 냄비 & 아군 공속 +18%', weapon:'pot', hair:'#e6dcd0', skin:'#f8d8c0', outfit:'#6ba87d', hat:'bun', prob:'엄마+엄마' },
+    grandpa_m:{ id:'grandpa_m',name:'외할아버지',stage:7,rarity:'노인', atk:355, spd:1.6, range:56, skill:'물뿌리개 지속 범위 피해', weapon:'watercan', hair:'#d2d2d2', skin:'#f0c9a6', outfit:'#5d88b5', hat:'straw', prob:'아빠+아빠' }
+  };
+
+  const NEXT_GROWTH = { newborn:'baby', baby:'toddler', toddler:'child', child:'teen' };
+  const ADULT_POOLS = {
+    '일반': ['mom', 'dad', 'bro'],
+    '희귀': ['aunt_p', 'aunt_m', 'uncle_p', 'uncle_m'],
+    '영웅': ['u_aunt_p', 'u_aunt_m', 'aunt_sp', 'aunt_sm'],
+    '전설': ['super_mom', 'super_dad'],
+    '신화': ['myth_mom', 'myth_dad']
+  };
+
+  // =========================================================================
+  // 3. Cute Everyday Monsters & Final Boss
+  // =========================================================================
+  const MONSTER_TYPES = [
+    { id:'dust',     name:'먼지 몬스터',     hp:65,   spd:11, def:0,  gold:2,  color:'#9e9aa8' },
+    { id:'socks',    name:'양말 몬스터',     hp:55,   spd:17, def:0,  gold:2,  color:'#ff8ca3' },
+    { id:'dishes',   name:'설거지 몬스터',   hp:130,  spd:9,  def:2,  gold:3,  color:'#78c6f7' },
+    { id:'laundry',  name:'빨래 몬스터',     hp:75,   spd:13, def:0,  gold:2,  color:'#b59cff' },
+    { id:'toy',      name:'장난감 몬스터',   hp:90,   spd:14, def:1,  gold:3,  color:'#ffb347' },
+    { id:'homework', name:'숙제 몬스터',     hp:115,  spd:10, def:6,  gold:4,  color:'#f5f0dc' },
+    { id:'bill',     name:'전기요금 몬스터', hp:105,  spd:12, def:2,  gold:4,  color:'#ffe14d' },
+    { id:'belly',    name:'뱃살 몬스터',     hp:155,  spd:8,  def:4,  gold:4,  color:'#ff9aa2' }
+  ];
+
+  const HARD_MONSTERS = [
+    { id:'late',     name:'지각 알람몬',       hp:95,   spd:19, def:1,  gold:4,  color:'#ff5a5a' },
+    { id:'nag',      name:'잔소리 유령',       hp:155,  spd:11, def:8,  gold:5,  color:'#a57bff' },
+    { id:'trash',    name:'음식물 쓰레기몬',   hp:195,  spd:9,  def:4,  gold:5,  color:'#68b36b' }
+  ];
+
+  const DARK_MONSTERS = [
+    { id:'deadline', name:'마감일 폭탄',       hp:135,  spd:22, def:3,  gold:6,  color:'#3a3a44' },
+    { id:'insomnia', name:'불면증 그림자',     hp:245,  spd:10, def:12, gold:7,  color:'#49415c' },
+    { id:'darkbill', name:'카드값 영수증몬',   hp:285,  spd:12, def:10, gold:8,  color:'#c44d58' }
+  ];
+
+  const BOSS_SKILLS = [
+    { name:'잔소리 폭풍!', effect:'stun', desc:'가족 캐릭터 잠시 기절' },
+    { name:'당장 방 치워!', effect:'slow', desc:'공격속도 40% 감소' },
+    { name:'와이파이 차단!', effect:'silence', desc:'특수 스킬 일시 제한' },
+    { name:'엄마가 몇 번 말했어?', effect:'wave', desc:'광역 충격파!' },
+    { name:'셋 셀 동안!', effect:'count', desc:'강력한 분노 충격!' },
+    { name:'엄마의 최후통첩!', effect:'rage', desc:'최종 분노 모드 발동!' }
+  ];
+
+  // =========================================================================
+  // 4. WebAudio Sound Engine (Safe on iOS/Android)
+  // =========================================================================
+  let audioCtx = null;
+  let settings = JSON.parse(localStorage.getItem('fcd_settings') || '{"bgm":true,"sfx":true}');
+  let dexUnlocked = new Set(JSON.parse(localStorage.getItem('fcd_dex') || '[]'));
+  let enemyDexUnlocked = new Set(JSON.parse(localStorage.getItem('fcd_enemy_dex') || '[]'));
+  let gachaTickets = Number(localStorage.getItem('fcd_tickets') || '0');
+  let metaGold = Number(localStorage.getItem('fcd_meta_gold') || '0');
+  let playerXp = Number(localStorage.getItem('fcd_player_xp') || '0');
+  let bestClearedWave = Number(localStorage.getItem('fcd_best_wave') || '0');
+  let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
+  let runeLevels = JSON.parse(localStorage.getItem('fcd_runes') || '{}');
+  let ownedArtifacts = JSON.parse(localStorage.getItem('fcd_artifacts') || '{}');
+
+  const RUNES = [
+    { id:'rune_startgold', name:'풍요의 룬', icon:'🪙', stat:'startGold',  val:15, maxLv:10, desc:'시작 코인 +15 / Lv' },
+    { id:'rune_atk',       name:'용기의 룬', icon:'⚔️', stat:'atkPct',     val:6,  maxLv:10, desc:'아군 공격력 +6% / Lv' },
+    { id:'rune_spd',       name:'신속의 룬', icon:'⚡', stat:'spdPct',     val:5,  maxLv:10, desc:'아군 공속 +5% / Lv' },
+    { id:'rune_crit',      name:'필살의 룬', icon:'💥', stat:'critChance', val:2,  maxLv:10, desc:'치명타 확률 +2% / Lv' },
+    { id:'rune_boss',      name:'제압의 룬', icon:'👑', stat:'bossDmgPct', val:8,  maxLv:10, desc:'보스 피해 +8% / Lv' },
+    { id:'rune_killgold',  name:'행운의 룬', icon:'💰', stat:'killGold',   val:1,  maxLv:5,  desc:'처치 코인 +1 / Lv' }
+  ];
+
+  const DAILY_QUESTS = [
+    { id:'d_play1',   title:'오늘의 첫 판!',        type:'play',  target:1,   tickets:0, gold:15,  xp:50  },
+    { id:'d_play3',   title:'오늘 3판 도전하기',     type:'play',  target:3,   tickets:2, gold:0,   xp:100 },
+    { id:'d_kill100', title:'몬스터 100마리 처치',   type:'kill',  target:100, tickets:0, gold:25,  xp:80  },
+    { id:'d_merge20', title:'가족 합성 20회 하기',   type:'merge', target:20,  tickets:1, gold:20,  xp:0   },
+    { id:'d_boss2',   title:'보스 몬스터 2마리 처치', type:'boss', target:2,   tickets:2, gold:30,  xp:0   }
+  ];
+  const MONTHLY_QUESTS = [
+    { id:'m_play30',   title:'이번 달 30판 플레이',    type:'play',  target:30,   tickets:10, gold:0,   xp:500  },
+    { id:'m_win5',     title:'이번 달 5번 승리하기',   type:'win',   target:5,    tickets:15, gold:150, xp:0    },
+    { id:'m_kill2000', title:'몬스터 2,000마리 처치',  type:'kill',  target:2000, tickets:0,  gold:250, xp:800  },
+    { id:'m_merge300', title:'가족 합성 300회 하기',   type:'merge', target:300,  tickets:12, gold:200, xp:0    },
+    { id:'m_boss30',   title:'보스 몬스터 30마리 처치',type:'boss',  target:30,   tickets:20, gold:0,   xp:1000 }
+  ];
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function getMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  function loadQuestState() {
+    const today = getTodayKey();
+    const month = getMonthKey();
+    let dState = JSON.parse(localStorage.getItem('fcd_daily_quests') || 'null');
+    if (!dState || dState.key !== today) {
+      dState = { key: today, prog: {}, claimed: {} };
+      localStorage.setItem('fcd_daily_quests', JSON.stringify(dState));
+    }
+    let mState = JSON.parse(localStorage.getItem('fcd_monthly_quests') || 'null');
+    if (!mState || mState.key !== month) {
+      mState = { key: month, prog: {}, claimed: {} };
+      localStorage.setItem('fcd_monthly_quests', JSON.stringify(mState));
+    }
+    return { dState, mState };
+  }
+  function addQuestProgress(type, amount = 1) {
+    const { dState, mState } = loadQuestState();
+    dState.prog[type] = (dState.prog[type] || 0) + amount;
+    mState.prog[type] = (mState.prog[type] || 0) + amount;
+    localStorage.setItem('fcd_daily_quests', JSON.stringify(dState));
+    localStorage.setItem('fcd_monthly_quests', JSON.stringify(mState));
+  }
+  function refreshQuestBadge() {
+    const dot = document.getElementById('questAlertDot');
+    if (!dot) return;
+    const { dState, mState } = loadQuestState();
+    const hasDaily = DAILY_QUESTS.some((q) => (dState.prog[q.type] || 0) >= q.target && !dState.claimed[q.id]);
+    const hasMonthly = MONTHLY_QUESTS.some((q) => (mState.prog[q.type] || 0) >= q.target && !mState.claimed[q.id]);
+    dot.style.display = (hasDaily || hasMonthly) ? 'inline' : 'none';
+  }
+
+  const ATTENDANCE_REWARDS = [
+    { day:1, icon:'🪙', label:'50 코인',      gold:50,  tickets:0, xp:0   },
+    { day:2, icon:'🎟️', label:'쿠폰 1장',     gold:0,   tickets:1, xp:0   },
+    { day:3, icon:'⭐', label:'100 EXP',      gold:0,   tickets:0, xp:100 },
+    { day:4, icon:'🪙', label:'120 코인',     gold:120, tickets:0, xp:0   },
+    { day:5, icon:'🎟️', label:'쿠폰 2장',     gold:0,   tickets:2, xp:0   },
+    { day:6, icon:'⭐', label:'250 EXP',      gold:0,   tickets:0, xp:250 },
+    { day:7, icon:'👑', label:'쿠폰5+200🪙',  gold:200, tickets:5, xp:0   }
+  ];
+  function loadAttendance() {
+    return JSON.parse(localStorage.getItem('fcd_attendance') || '{"lastDate":"","count":0}');
+  }
+  function refreshAttendBadge() {
+    const dot = document.getElementById('attendAlertDot');
+    if (!dot) return;
+    const att = loadAttendance();
+    dot.style.display = att.lastDate !== getTodayKey() ? 'inline' : 'none';
+  }
+  function openAttendanceModal() {
+    const att = loadAttendance();
+    const today = getTodayKey();
+    const canClaim = att.lastDate !== today;
+    const cycleCount = att.count % 7;
+    const nextIdx = canClaim ? cycleCount : (cycleCount === 0 && att.count > 0 ? 7 : cycleCount);
+    const cells = ATTENDANCE_REWARDS.map((r, idx) => {
+      const done = idx < nextIdx;
+      const isToday = canClaim && idx === cycleCount;
+      return `<div style="background:${done ? '#eaf7ea' : (isToday ? '#fff4d6' : '#fffdf8')};border:2px solid ${isToday ? '#ff9800' : (done ? '#66bb6a' : '#e5d6c3')};border-radius:12px;padding:8px 6px;text-align:center;${r.day === 7 ? 'grid-column:span 3;' : ''}">
+        <div style="font-size:11px;font-weight:800;color:#7b5b43;">${r.day}일차 ${done ? '✅' : ''}</div>
+        <div style="font-size:24px;margin:2px 0;">${r.icon}</div>
+        <div style="font-size:11.5px;font-weight:800;color:#3d2415;">${r.label}</div>
+      </div>`;
+    }).join('');
+    openModal('🎁 7일 출석 보상', `
+      <div style="font-size:12.5px;color:#6b4c30;text-align:center;margin-bottom:10px;">
+        총 누적 출석: <b>${att.count}일</b> · 매일 접속하면 보상이 커져요!
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        ${cells}
+      </div>
+      <button class="primary-pill-btn" id="btnClaimAttend" ${canClaim ? '' : 'disabled style="opacity:0.5;"'}>
+        ${canClaim ? '🎁 오늘 출석 보상 받기!' : '✅ 오늘 출석 완료! (내일 다시 와주세요)'}
+      </button>
+    `);
+    const btn = document.getElementById('btnClaimAttend');
+    if (btn && canClaim) {
+      btn.onclick = () => {
+        const reward = ATTENDANCE_REWARDS[cycleCount];
+        att.lastDate = today;
+        att.count = (att.count || 0) + 1;
+        localStorage.setItem('fcd_attendance', JSON.stringify(att));
+        if (reward.gold) { metaGold += reward.gold; localStorage.setItem('fcd_meta_gold', String(metaGold)); }
+        if (reward.tickets) { gachaTickets += reward.tickets; localStorage.setItem('fcd_tickets', String(gachaTickets)); }
+        if (reward.xp) { playerXp += reward.xp; localStorage.setItem('fcd_player_xp', String(playerXp)); }
+        refreshGachaBadge();
+        refreshPlayerLevelBar();
+        refreshAttendBadge();
+        playSfx('merge');
+        openAttendanceModal();
+      };
+    }
+  }
+
+  function getPlayerLevelInfo(xp) {
+    let lv = 1;
+    let rem = Math.max(0, xp);
+    while (rem >= 2000 + (lv - 1) * 1500) {
+      rem -= 2000 + (lv - 1) * 1500;
+      lv++;
+    }
+    const need = 2000 + (lv - 1) * 1500;
+    return { lv, cur: rem, need, atkBonusPct: (lv - 1) * 3 };
+  }
+
+  function refreshPlayerLevelBar() {
+    const info = getPlayerLevelInfo(playerXp);
+    const lvEl = document.getElementById('playerLvLabel');
+    const goldEl = document.getElementById('playerGoldLabel');
+    const xpEl = document.getElementById('playerXpLabel');
+    const fillEl = document.getElementById('playerLvFill');
+    if (lvEl) lvEl.textContent = `⭐ Lv.${info.lv} · 공격+${info.atkBonusPct}%`;
+    if (goldEl) goldEl.textContent = `🪙 ${metaGold.toLocaleString()}`;
+    if (xpEl) xpEl.textContent = `${info.cur} / ${info.need} EXP`;
+    if (fillEl) fillEl.style.width = `${Math.min(100, Math.round((info.cur / info.need) * 100))}%`;
+    const runeBtn = document.getElementById('btnStartRune');
+    if (runeBtn) {
+      const unlocked = info.lv >= 5;
+      runeBtn.classList.toggle('locked', !unlocked);
+      runeBtn.textContent = unlocked ? '🔮 룬 강화' : '🔒 룬 (Lv.5)';
+    }
+  }
+  let charLevels = JSON.parse(localStorage.getItem('fcd_char_levels') || '{}');
+  let clearedDiffs = new Set(JSON.parse(localStorage.getItem('fcd_cleared_diffs') || '[]'));
+  let selectedDifficulty = 'normal';
+
+  const DIFFICULTIES = {
+    normal: { id:'normal', name:'일반', maxWaves:50,  hpMult:1.0, defMult:1.0, spdMult:1.0, stunMult:1.0, winTickets:5 },
+    hard:   { id:'hard',   name:'어려움', maxWaves:100, hpMult:2.2, defMult:1.6, spdMult:1.25, stunMult:1.4, winTickets:8 },
+    dark:   { id:'dark',   name:'흑화', maxWaves:150, hpMult:5.0, defMult:2.5, spdMult:1.50, stunMult:1.8, winTickets:15 }
+  };
+
+  function getMaxWaves() {
+    return (DIFFICULTIES[selectedDifficulty] || DIFFICULTIES.normal).maxWaves;
+  }
+
+  const WAVE_BOSSES = [
+    { typeId:'boss_w10', name:'숙제 대왕', skill:'homework' },
+    { typeId:'boss_w20', name:'전기요금 괴물', skill:'bill' },
+    { typeId:'boss_w30', name:'야근 부장', skill:'overtime' },
+    { typeId:'boss_w40', name:'집안일 대왕', skill:'chore' },
+    { typeId:'boss_w45', name:'육아 마왕', skill:'baby' },
+    { typeId:'dust',     name:'분리수거 마왕', skill:'homework' },
+    { typeId:'socks',    name:'양말 도둑 대장', skill:'baby' },
+    { typeId:'dishes',   name:'설거지 산맥 거신', skill:'chore' },
+    { typeId:'toy',      name:'장난감 폭주 로봇', skill:'overtime' },
+    { typeId:'laundry',  name:'빨래 산더미 군주', skill:'chore' },
+    { typeId:'choreking',name:'주말 대청소 사령관', skill:'overtime' },
+    { typeId:'homework', name:'학원 숙제 총통', skill:'homework' },
+    { typeId:'bill',     name:'관리비 폭탄 군주', skill:'bill' }
+  ];
+
+  function refreshDifficultyBar() {
+    const bar = document.getElementById('diffBar');
+    if (!bar) return;
+    if (!clearedDiffs.has('normal')) {
+      bar.classList.add('hidden');
+      selectedDifficulty = 'normal';
+      return;
+    }
+    bar.classList.remove('hidden');
+    bar.querySelectorAll('.diff-btn').forEach((btn) => {
+      const d = btn.dataset.diff;
+      const unlocked = d === 'normal' || (d === 'hard' && clearedDiffs.has('normal')) || (d === 'dark' && clearedDiffs.has('hard'));
+      btn.classList.toggle('locked', !unlocked);
+      btn.classList.toggle('active', selectedDifficulty === d);
+      btn.textContent = d === 'normal' ? '😊 일반' : (d === 'hard' ? (unlocked ? '🔥 어려움' : '🔒 어려움') : (unlocked ? '😈 흑화' : '🔒 흑화'));
+    });
+  }
+
+  const ARTIFACTS = [
+    { id:'art_01', name:'아기 첫 손수건', icon:'🧻', rarity:'일반', stat:'atkPct', val:3, desc:'공격력 +3%' },
+    { id:'art_02', name:'따뜻한 젖병', icon:'🍼', rarity:'일반', stat:'startGold', val:5, desc:'시작 골드 +5' },
+    { id:'art_03', name:'딸랑이 장난감', icon:'🔔', rarity:'일반', stat:'spdPct', val:3, desc:'공격속도 +3%' },
+    { id:'art_04', name:'노란 유치원 가방', icon:'🎒', rarity:'일반', stat:'killGold', val:1, desc:'처치 골드 +1' },
+    { id:'art_05', name:'엄마의 고무장갑', icon:'🧤', rarity:'일반', stat:'bossDmgPct', val:5, desc:'보스 피해 +5%' },
+    { id:'art_06', name:'아빠의 넥타이', icon:'👔', rarity:'일반', stat:'atkPct', val:4, desc:'공격력 +4%' },
+    { id:'art_07', name:'푹신한 거실 슬리퍼', icon:'🩴', rarity:'일반', stat:'spdPct', val:4, desc:'공격속도 +4%' },
+    { id:'art_08', name:'달콤한 사탕 바구니', icon:'🍬', rarity:'일반', stat:'startGold', val:6, desc:'시작 골드 +6' },
+    { id:'art_09', name:'알람 시계', icon:'⏰', rarity:'일반', stat:'spdPct', val:3, desc:'공격속도 +3%' },
+    { id:'art_10', name:'가족 머그컵', icon:'☕', rarity:'일반', stat:'atkPct', val:3, desc:'공격력 +3%' },
+    { id:'art_11', name:'구급상자', icon:'🩹', rarity:'일반', stat:'rangeBonus', val:2, desc:'사거리 +2' },
+    { id:'art_12', name:'할머니의 돋보기', icon:'🔍', rarity:'일반', stat:'critChance', val:2, desc:'치명타 +2%' },
+    { id:'art_13', name:'할아버지의 부채', icon:'🪭', rarity:'일반', stat:'slowPct', val:2, desc:'적 둔화 +2%' },
+    { id:'art_14', name:'분홍 앞치마', icon:'👗', rarity:'일반', stat:'defShred', val:2, desc:'방어 무시 +2' },
+    { id:'art_15', name:'작은 돼지 저금통', icon:'🐷', rarity:'일반', stat:'autoGoldBonus', val:1, desc:'자동 골드 +1' },
+    { id:'art_16', name:'어린이 색연필', icon:'🖍️', rarity:'일반', stat:'atkPct', val:4, desc:'공격력 +4%' },
+    { id:'art_17', name:'고모의 선글라스', icon:'🕶️', rarity:'일반', stat:'critChance', val:2, desc:'치명타 +2%' },
+    { id:'art_18', name:'삼촌의 조이스틱', icon:'🎮', rarity:'일반', stat:'spdPct', val:4, desc:'공격속도 +4%' },
+    { id:'art_19', name:'외삼촌의 낚시찌', icon:'🎣', rarity:'일반', stat:'rangeBonus', val:2, desc:'사거리 +2' },
+    { id:'art_20', name:'주방 타이머', icon:'⏲️', rarity:'일반', stat:'bossDmgPct', val:6, desc:'보스 피해 +6%' },
+    { id:'art_21', name:'무쇠 프라이팬', icon:'🍳', rarity:'희귀', stat:'atkPct', val:7, desc:'공격력 +7%' },
+    { id:'art_22', name:'이모의 터보 드라이기', icon:'💨', rarity:'희귀', stat:'spdPct', val:7, desc:'공격속도 +7%' },
+    { id:'art_23', name:'황금 열쇠고리', icon:'🔑', rarity:'희귀', stat:'startGold', val:12, desc:'시작 골드 +12' },
+    { id:'art_24', name:'고모부의 드라이버 채', icon:'⛳', rarity:'희귀', stat:'critChance', val:5, desc:'치명타 +5%' },
+    { id:'art_25', name:'이모부의 망원 렌즈', icon:'📷', rarity:'희귀', stat:'rangeBonus', val:5, desc:'사거리 +5' },
+    { id:'art_26', name:'숙모의 강력 청소기', icon:'🧹', rarity:'희귀', stat:'defShred', val:5, desc:'방어 무시 +5' },
+    { id:'art_27', name:'외숙모의 특제 케이크', icon:'🍰', rarity:'희귀', stat:'autoGoldBonus', val:2, desc:'자동 골드 +2' },
+    { id:'art_28', name:'반짝이는 트로피', icon:'🏆', rarity:'희귀', stat:'bossDmgPct', val:12, desc:'보스 피해 +12%' },
+    { id:'art_29', name:'가족 사진 앨범', icon:'📸', rarity:'희귀', stat:'atkPct', val:8, desc:'공격력 +8%' },
+    { id:'art_30', name:'할머니의 비법 국자', icon:'🥄', rarity:'희귀', stat:'spdPct', val:6, desc:'공격속도 +6%' },
+    { id:'art_31', name:'할아버지의 등나무 지팡이', icon:'🦯', rarity:'희귀', stat:'slowPct', val:5, desc:'적 둔화 +5%' },
+    { id:'art_32', name:'외할아버지의 물뿌리개', icon:'🚿', rarity:'희귀', stat:'defShred', val:6, desc:'방어 무시 +6' },
+    { id:'art_33', name:'외할머니의 무쇠 솥', icon:'🍲', rarity:'희귀', stat:'bossDmgPct', val:10, desc:'보스 피해 +10%' },
+    { id:'art_34', name:'행운의 네잎클로버', icon:'🍀', rarity:'희귀', stat:'critChance', val:4, desc:'치명타 +4%' },
+    { id:'art_35', name:'반짝이 용돈 봉투', icon:'✉️', rarity:'희귀', stat:'killGold', val:2, desc:'처치 골드 +2' },
+    { id:'art_36', name:'슈퍼맘의 붉은 망토', icon:'🦸‍♀️', rarity:'영웅', stat:'atkPct', val:12, desc:'공격력 +12%' },
+    { id:'art_37', name:'슈퍼대디의 번개 배지', icon:'⚡', rarity:'영웅', stat:'spdPct', val:12, desc:'공격속도 +12%' },
+    { id:'art_38', name:'가족 단합 나침반', icon:'🧭', rarity:'영웅', stat:'rangeBonus', val:8, desc:'사거리 +8' },
+    { id:'art_39', name:'가문의 황금 금고', icon:'🏦', rarity:'영웅', stat:'startGold', val:25, desc:'시작 골드 +25' },
+    { id:'art_40', name:'분노 진정 아로마 캔들', icon:'🕯️', rarity:'영웅', stat:'slowPct', val:8, desc:'적 둔화 +8%' },
+    { id:'art_41', name:'여왕의 보석 브로치', icon:'💎', rarity:'영웅', stat:'bossDmgPct', val:20, desc:'보스 피해 +20%' },
+    { id:'art_42', name:'무지개 우정의 팔찌', icon:'🌈', rarity:'영웅', stat:'critChance', val:8, desc:'치명타 +8%' },
+    { id:'art_43', name:'만능 집안일 로봇', icon:'🤖', rarity:'영웅', stat:'autoGoldBonus', val:3, desc:'자동 골드 +3' },
+    { id:'art_44', name:'빛나는 별빛 망치', icon:'🔨', rarity:'영웅', stat:'defShred', val:10, desc:'방어 무시 +10' },
+    { id:'art_45', name:'축복의 황금 종', icon:'🛎️', rarity:'영웅', stat:'killGold', val:3, desc:'처치 골드 +3' },
+    { id:'art_46', name:'수호신 엄마의 왕관', icon:'👑', rarity:'전설', stat:'atkPct', val:20, desc:'공격력 +20%' },
+    { id:'art_47', name:'수호신 아빠의 빛 방패', icon:'🛡️', rarity:'전설', stat:'bossDmgPct', val:35, desc:'보스 피해 +35%' },
+    { id:'art_48', name:'영원한 가족의 반지', icon:'💍', rarity:'전설', stat:'spdPct', val:20, desc:'공격속도 +20%' },
+    { id:'art_49', name:'천사의 무지개 날개', icon:'🪽', rarity:'전설', stat:'critChance', val:12, desc:'치명타 +12%' },
+    { id:'art_50', name:'화목한 우리집 열쇠', icon:'🏡', rarity:'전설', stat:'startGold', val:45, desc:'시작 골드 +45' },
+    { id:'art_51', name:'신생아의 황금 쪽쪽이', icon:'👶', rarity:'전용', charTarget:'newborn',   stat:'charAtkPct', val:60, desc:'[전용] 신생아 공격력 +60%' },
+    { id:'art_52', name:'아기의 무지개 딸랑이', icon:'🍼', rarity:'전용', charTarget:'baby',      stat:'charSpdPct', val:45, desc:'[전용] 아기 공격속도 +45%' },
+    { id:'art_53', name:'엄마의 전설의 주걱',   icon:'🍳', rarity:'전용', charTarget:'mom',       stat:'charAtkPct', val:50, desc:'[전용] 엄마 공격력 +50%' },
+    { id:'art_54', name:'아빠의 야근 커피잔',   icon:'☕', rarity:'전용', charTarget:'dad',       stat:'charSpdPct', val:45, desc:'[전용] 아빠 공격속도 +45%' },
+    { id:'art_55', name:'큰고모의 백과사전',    icon:'📚', rarity:'전용', charTarget:'u_aunt_p',  stat:'charAtkPct', val:55, desc:'[전용] 큰고모 공격력 +55%' },
+    { id:'art_56', name:'작은이모의 마법 파우치', icon:'💄', rarity:'전용', charTarget:'aunt_sm', stat:'charSpdPct', val:40, desc:'[전용] 작은이모 공격속도 +40%' },
+    { id:'art_57', name:'친할아버지의 명예 지팡이', icon:'🦯', rarity:'전용', charTarget:'grandpa_p', stat:'charAtkPct', val:50, desc:'[전용] 친할아버지 공격력 +50%' },
+    { id:'art_58', name:'외할머니의 황금 김치독', icon:'🏺', rarity:'전용', charTarget:'grandma_m', stat:'charAtkPct', val:50, desc:'[전용] 외할머니 공격력 +50%' },
+    { id:'art_59', name:'슈퍼맘의 무지개 망토', icon:'🦸‍♀️', rarity:'전용', charTarget:'super_mom', stat:'charAtkPct', val:65, desc:'[전용] 슈퍼맘 공격력 +65%' },
+    { id:'art_60', name:'슈퍼대디의 로켓 벨트', icon:'🚀', rarity:'전용', charTarget:'super_dad', stat:'charSpdPct', val:50, desc:'[전용] 슈퍼대디 공격속도 +50%' },
+    { id:'art_61', name:'수호신 엄마의 성스러운 홀', icon:'🪄', rarity:'전용', charTarget:'myth_mom', stat:'charAtkPct', val:80, desc:'[전용] 수호신 엄마 공격력 +80%' },
+    { id:'art_62', name:'수호신 아빠의 천상의 검', icon:'⚔️', rarity:'전용', charTarget:'myth_dad',  stat:'charAtkPct', val:80, desc:'[전용] 수호신 아빠 공격력 +80%' }
+  ];
+
+  function getArtifactBonuses() {
+    const b = { atkPct:0, spdPct:0, bossDmgPct:0, startGold:0, autoGoldBonus:0, killGold:0, critChance:0, rangeBonus:0, defShred:0, slowPct:0, charAtk:{}, charSpd:{} };
+    for (const a of ARTIFACTS) {
+      const lv = ownedArtifacts[a.id] || 0;
+      if (lv > 0) {
+        const gain = Math.round(a.val * (1 + (lv - 1) * 0.25));
+        if (a.stat === 'charAtkPct' && a.charTarget) b.charAtk[a.charTarget] = (b.charAtk[a.charTarget] || 0) + gain;
+        else if (a.stat === 'charSpdPct' && a.charTarget) b.charSpd[a.charTarget] = (b.charSpd[a.charTarget] || 0) + gain;
+        else b[a.stat] += gain;
+      }
+    }
+    if (getPlayerLevelInfo(playerXp).lv >= 5) {
+      for (const r of RUNES) {
+        const rLv = runeLevels[r.id] || 0;
+        if (rLv > 0) b[r.stat] += r.val * rLv;
+      }
+    }
+    return b;
+  }
+
+  const COMBO_MISSIONS = [
+    { id:'m_couple',  name:'💕 다정한 부부',        req:['mom','dad'],                  reward:10 },
+    { id:'m_nursery', name:'🍼 유아원 모임',        req:['newborn','baby','toddler'],   reward:12 },
+    { id:'m_student', name:'🎓 학생 남매',          req:['child','teen'],               reward:12 },
+    { id:'m_growth',  name:'🌱 성장 풀세트',        req:['newborn','baby','toddler','child','teen'], reward:25 },
+    { id:'m_paternal',name:'🏠 친가 남매',          req:['aunt_p','uncle_p'],           reward:15 },
+    { id:'m_maternal',name:'🌼 외가 남매',          req:['aunt_m','uncle_m'],           reward:15 },
+    { id:'m_elders',  name:'🌟 큰고모 & 큰이모',    req:['u_aunt_p','u_aunt_m'],        reward:22 },
+    { id:'m_smalls',  name:'🎀 작은고모 & 작은이모',req:['aunt_sp','aunt_sm'],          reward:20 },
+    { id:'m_heroes',  name:'👑 영웅 사총사',        req:['u_aunt_p','u_aunt_m','aunt_sp','aunt_sm'], reward:40 },
+    { id:'m_momline', name:'👩 외가 3대 모녀',      req:['mom','aunt_m','grandma_m'],   reward:20 },
+    { id:'m_dadline', name:'👨 친가 3대 부자',      req:['dad','uncle_p','grandpa_p'],  reward:20 },
+    { id:'m_grands',  name:'👵👴 친가 황금 노년',   req:['grandpa_p','grandma_p'],      reward:22 },
+    { id:'m_mgrands', name:'🌺 외가 황금 노년',     req:['grandpa_m','grandma_m'],      reward:22 },
+    { id:'m_allgrands',name:'🎉 양가 어르신 총출동',req:['grandpa_p','grandma_p','grandpa_m','grandma_m'], reward:45 },
+    { id:'m_momduo',  name:'💪 엄마 & 슈퍼맘',      req:['mom','super_mom'],            reward:25 },
+    { id:'m_dadduo',  name:'🚀 아빠 & 슈퍼대디',    req:['dad','super_dad'],            reward:25 },
+    { id:'m_super',   name:'⚡ 슈퍼 히어로 부부',   req:['super_mom','super_dad'],      reward:35 },
+    { id:'m_myth',    name:'👼 수호신 강림',        req:['myth_mom','myth_dad'],        reward:55 },
+    { id:'m_allstar', name:'🌈 전설·신화 올스타',   req:['super_mom','super_dad','myth_mom','myth_dad'], reward:80 }
+  ];
+
+  function checkComboMissions() {
+    if (!game.running) return;
+    if (!game.claimedMissions) game.claimedMissions = new Set();
+    const present = new Set(game.slots.filter(Boolean).map((u) => u.charId));
+    let any = false;
+    for (const ms of COMBO_MISSIONS) {
+      if (game.claimedMissions.has(ms.id)) continue;
+      if (ms.req.every((cid) => present.has(cid))) {
+        game.claimedMissions.add(ms.id);
+        game.gold += ms.reward;
+        game.totalGoldEarned += ms.reward;
+        any = true;
+        playSfx('gold');
+        showBanner(`🎯 미션 달성: ${ms.name} (+${ms.reward}🪙)`, false);
+        spawnPopText(50, 28, `미션 +${ms.reward}🪙!`);
+      }
+    }
+    if (any) updateHud();
+  }
+
+  function openMissionModal() {
+    const present = new Set(game.slots.filter(Boolean).map((u) => u.charId));
+    const claimed = game.claimedMissions || new Set();
+    const rows = COMBO_MISSIONS.map((ms) => {
+      const done = claimed.has(ms.id);
+      const reqHtml = ms.req.map((cid) => {
+        const ch = CHARACTERS[cid];
+        const has = present.has(cid);
+        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:10px;font-size:11px;font-weight:800;border:1.5px solid ${has ? '#5bb85d' : '#e0ccb0'};background:${has ? '#e9fbe9' : '#fff'};color:${has ? '#276b29' : '#7e6148'};">${has ? '✅' : '⬜'} ${ch ? ch.name : cid}</span>`;
+      }).join(' ');
+      return `<div style="background:${done ? '#eef9ee' : '#fff9ee'};border:1.5px solid ${done ? '#8ad68c' : '#ead4b0'};border-radius:14px;padding:10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:13.5px;color:#4a2f17;">${ms.name}</strong>
+          <span style="font-size:12px;font-weight:900;color:${done ? '#2d8a30' : '#c45b00'};">${done ? '달성 완료!' : `+${ms.reward} 🪙`}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${reqHtml}</div>
+      </div>`;
+    }).join('');
+    openModal('🎯 가족 조합 미션', `<div style="font-size:12px;color:#7e6148;margin-bottom:8px;">전투 중 지정된 가족들을 동시에 필드에 모으면 자동으로 코인을 받아요!</div>${rows}`);
+  }
+
+  function refreshGachaBadge() {
+    const el = document.getElementById('gachaTicketBadge');
+    if (el) el.textContent = String(gachaTickets);
+  }
+  const ENEMY_DEX = [
+    { id:'dust',      name:'먼지 몬스터', kind:'일반 몬스터', img:'assets/mon-dust.png',      desc:'기본 몬스터 (무난한 체력)' },
+    { id:'socks',     name:'양말 몬스터', kind:'일반 몬스터', img:'assets/mon-socks.png',     desc:'빠른 이동속도로 달려가는 말썽쟁이' },
+    { id:'dishes',    name:'설거지 몬스터', kind:'일반 몬스터', img:'assets/mon-dishes.png',  desc:'높은 체력을 가진 접시 더미' },
+    { id:'laundry',   name:'빨래 몬스터', kind:'일반 몬스터', img:'assets/mon-laundry.png',   desc:'무리로 우르르 등장하는 빨래 바구니' },
+    { id:'toy',       name:'장난감 몬스터', kind:'일반 몬스터', img:'assets/mon-toy.png',     desc:'속도가 불규칙하게 변하는 장난감 로봇' },
+    { id:'homework',  name:'숙제 몬스터', kind:'일반 몬스터', img:'assets/mon-homework.png',  desc:'높은 방어력을 지닌 두꺼운 숙제장' },
+    { id:'bill',      name:'전기요금 몬스터', kind:'일반 몬스터', img:'assets/mon-bill.png',  desc:'골드 수급을 방해하는 번개 고지서' },
+    { id:'belly',     name:'뱃살 몬스터',     kind:'일반 몬스터', img:'assets/mon-belly.png', desc:'도넛을 손에 쥔 말랑말랑 묵직한 체력의 뱃살 괴물' },
+    { id:'late',      name:'지각 알람몬',     kind:'어려움+ 몬스터', img:'assets/mon-late.png',   desc:'어려움 난이도 이상에서 등장! 엄청 빠르게 달려와요' },
+    { id:'nag',       name:'잔소리 유령',     kind:'어려움+ 몬스터', img:'assets/mon-nag.png',    desc:'어려움 난이도 이상에서 등장! 높은 방어력의 유령' },
+    { id:'trash',     name:'음식물 쓰레기몬', kind:'어려움+ 몬스터', img:'assets/mon-trash.png',  desc:'어려움 난이도 이상에서 등장! 체력이 아주 튼튼해요' },
+    { id:'deadline',  name:'마감일 폭탄',     kind:'흑화 전용 몬스터', img:'assets/mon-deadline.png', desc:'흑화 난이도 전용! 째깍째깍 초고속으로 돌진해요' },
+    { id:'insomnia',  name:'불면증 그림자',   kind:'흑화 전용 몬스터', img:'assets/mon-insomnia.png', desc:'흑화 난이도 전용! 단단한 방어력의 밤유령' },
+    { id:'darkbill',  name:'카드값 영수증몬', kind:'흑화 전용 몬스터', img:'assets/mon-darkbill.png', desc:'흑화 난이도 전용! 어마어마한 체력의 청구서 괴물' },
+    { id:'boss_w10',  name:'숙제 대왕',   kind:'10웨이브 보스', img:'assets/boss_w10.png',     desc:'10웨이브에 등장하는 깐깐한 숙제 보스' },
+    { id:'boss_w20',  name:'전기요금 괴물', kind:'20웨이브 보스', img:'assets/boss_w20.png',   desc:'20웨이브에 등장하는 강력한 번개 고지서 보스' },
+    { id:'boss_w30',  name:'야근 부장',   kind:'30웨이브 보스', img:'assets/boss_w30.png',     desc:'30웨이브에 등장하는 서류 폭탄 중간 보스' },
+    { id:'boss_w40',  name:'집안일 대왕', kind:'40웨이브 보스', img:'assets/boss_w40.png',     desc:'40웨이브에 등장하는 4팔 만능 집안일 보스' },
+    { id:'boss_w45',  name:'육아 마왕',   kind:'45웨이브 보스', img:'assets/boss_w45.png',     desc:'45웨이브에 등장하는 울보 왕관 아기 보스' },
+    { id:'wb_dust',      name:'분리수거 마왕',     kind:'60웨이브 보스',  img:'assets/mon-dust.png',      desc:'60웨이브에 등장! 몬스터 추가 소환 & 아군 침묵' },
+    { id:'wb_socks',     name:'양말 도둑 대장',    kind:'70웨이브 보스',  img:'assets/mon-socks.png',     desc:'70웨이브에 등장! 울음·스피드 광역 기절 & 폭풍 질주' },
+    { id:'wb_dishes',    name:'설거지 산맥 거신',  kind:'80웨이브 보스',  img:'assets/mon-dishes.png',    desc:'80웨이브에 등장! 자가 체력 회복 & 부하 소환' },
+    { id:'wb_toy',       name:'장난감 폭주 로봇',  kind:'90웨이브 보스',  img:'assets/mon-toy.png',       desc:'90웨이브에 등장! 아군 전체 공속 둔화 & 확률 기절' },
+    { id:'wb_laundry',   name:'빨래 산더미 군주',  kind:'110웨이브 보스', img:'assets/mon-laundry.png',   desc:'110웨이브에 등장! 빨래 리셋 체력 회복 & 부하 소환' },
+    { id:'wb_choreking', name:'주말 대청소 사령관',kind:'120웨이브 보스', img:'assets/mon-choreking.png', desc:'120웨이브에 등장! 강력한 전체 공속 둔화 명령' },
+    { id:'wb_homework',  name:'학원 숙제 총통',    kind:'130웨이브 보스', img:'assets/mon-homework.png',  desc:'130웨이브에 등장! 숙제 폭탄 소환 & 아군 침묵' },
+    { id:'wb_bill',      name:'관리비 폭탄 군주',  kind:'140웨이브 보스', img:'assets/mon-bill.png',      desc:'140웨이브에 등장! 누진세로 아군 골드를 흡수' },
+    { id:'boss_w50',  name:'흑화된 엄마', kind:'최종 보스', img:'assets/boss-mom-2.png', desc:'3단계로 변신하는 분노의 여왕! 처치 시 일상 엔딩!' }
+  ];
+  let bgmTimer = null;
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+
+  function playSfx(type) {
+    if (!settings.sfx) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === 'summon') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'merge') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+      gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'mythic') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      osc.frequency.setValueAtTime(1046, now + 0.3);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now); osc.stop(now + 0.56);
+    } else if (type === 'gold') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(980, now);
+      gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === 'hit') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(220, now);
+      gain.gain.setValueAtTime(0.025, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now); osc.stop(now + 0.06);
+    }
+  }
+
+  let bgmAudio = null;
+  let currentBgmTrack = '';
+
+  function ensureBgmEl() {
+    if (!bgmAudio) {
+      bgmAudio = document.createElement('audio');
+      bgmAudio.id = 'bgmAudio';
+      bgmAudio.src = 'assets/bgm-battle.mp3';
+      currentBgmTrack = 'battle';
+      bgmAudio.loop = true;
+      bgmAudio.preload = 'auto';
+      bgmAudio.volume = 0.5;
+      document.body.appendChild(bgmAudio);
+    }
+    return bgmAudio;
+  }
+
+  function syncBgmPlayback() {
+    const el = ensureBgmEl();
+    const isBossNow = Boolean(game && game.running && game.monsters && game.monsters.some((m) => m.isBoss));
+    const desired = isBossNow ? 'boss' : 'battle';
+    if (currentBgmTrack !== desired) {
+      currentBgmTrack = desired;
+      el.src = desired === 'boss' ? 'assets/bgm-boss.mp3' : 'assets/bgm-battle.mp3';
+      el.currentTime = 0;
+    }
+    if (settings.bgm && !document.hidden) {
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }
+
+  function startBgm() {
+    syncBgmPlayback();
+  }
+
+  document.addEventListener('pointerdown', () => {
+    if (settings.bgm) syncBgmPlayback();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', syncBgmPlayback);
+
+  // =========================================================================
+  // 5. Custom 2D Anime SD Character & Monster SVG Renderers
+  // =========================================================================
+  const CHAR_IMG_MAP = {
+    newborn: 'assets/char-newborn.png',
+    baby: 'assets/char-baby.png',
+    toddler: 'assets/char-toddler.png',
+    child: 'assets/char-child.png',
+    teen: 'assets/char-teen.png',
+    mom: 'assets/char-mom.png',
+    dad: 'assets/char-dad.png',
+    bro: 'assets/char-bro.png',
+    aunt_p: 'assets/char-aunt_p.png',
+    aunt_m: 'assets/char-aunt_m.png',
+    uncle_p: 'assets/char-uncle_p.png',
+    uncle_m: 'assets/char-uncle_m.png',
+    u_aunt_p: 'assets/char-u_aunt_p.png',
+    u_aunt_m: 'assets/char-u_aunt_m.png',
+    aunt_sp: 'assets/char-aunt_sp.png',
+    aunt_sm: 'assets/char-aunt_sm.png',
+    super_mom: 'assets/char-super_mom.png',
+    super_dad: 'assets/char-super_dad.png',
+    myth_mom: 'assets/char-myth_mom.png',
+    myth_dad: 'assets/char-myth_dad.png',
+    grandma_p: 'assets/char-grandma_p.png',
+    grandpa_p: 'assets/char-grandpa_p.png',
+    grandma_m: 'assets/char-grandma_m.png',
+    grandpa_m: 'assets/char-grandpa_m.png'
+  };
+
+  function renderCharSvg(charId, extraClass) {
+    const c = CHARACTERS[charId];
+    if (!c) return '';
+    if (CHAR_IMG_MAP[charId]) {
+      return `<img src="${CHAR_IMG_MAP[charId]}" alt="${c.name}" class="${extraClass || 'unit-svg'}" style="max-height:76px;margin:0 auto;" draggable="false">`;
+    }
+    const isDark = charId === 'myth_mom' || charId === 'myth_dad';
+    let weaponSvg = '';
+    if (c.weapon === 'pan' || c.weapon === 'goldpan') {
+      const col = c.weapon === 'goldpan' ? '#ffd23f' : '#4a4a52';
+      weaponSvg = `<circle cx="48" cy="40" r="7" fill="${col}" stroke="#2b1e16" stroke-width="1.6"/><rect x="40" y="39" width="6" height="3" rx="1" fill="#6b4423"/>`;
+    } else if (c.weapon === 'bottle') {
+      weaponSvg = `<rect x="44" y="34" width="6" height="11" rx="2" fill="#fff" stroke="#78b7ff" stroke-width="1.4"/><circle cx="47" cy="33" r="2" fill="#ffb86c"/>`;
+    } else if (c.weapon === 'wand_mom') {
+      weaponSvg = `<line x1="47" y1="48" x2="47" y2="27" stroke="#ffd23f" stroke-width="2.5"/><polygon points="47,21 49,26 54,26 50,29 51,34 47,31 43,34 44,29 40,26 45,26" fill="#ff73b9"/>`;
+    } else if (c.weapon === 'shield_dad') {
+      weaponSvg = `<path d="M41 32 H53 V40 C53 46 47 49 47 49 C47 49 41 46 41 40 Z" fill="#ffd23f" stroke="#2d57b8" stroke-width="2"/>`;
+    } else if (c.weapon === 'hammer') {
+      weaponSvg = `<rect x="45" y="35" width="3" height="13" fill="#6b4423"/><rect x="40" y="29" width="13" height="7" rx="2" fill="#5bc0ff" stroke="#1e3c72" stroke-width="1.5"/>`;
+    } else {
+      weaponSvg = `<circle cx="47" cy="40" r="5" fill="#ffe066" stroke="#5c3d28" stroke-width="1.4"/>`;
+    }
+
+    const wingsSvg = isDark
+      ? `<path d="M12 36 Q2 24 10 18 Q18 24 18 36 Z" fill="#fff5fa" stroke="#ffd23f" stroke-width="1.2"/>
+         <path d="M48 36 Q58 24 50 18 Q42 24 42 36 Z" fill="#fff5fa" stroke="#ffd23f" stroke-width="1.2"/>`
+      : '';
+    const crownSvg = (c.hat === 'crown_pink' || c.hat === 'armor_gold')
+      ? `<polygon points="21,11 25,3 30,9 35,3 39,11" fill="#ffd23f" stroke="#b57600" stroke-width="1.2"/>`
+      : (c.hat === 'bun' ? `<circle cx="30" cy="7" r="6" fill="${c.hair}" stroke="#3c2a1e" stroke-width="1.2"/>` : '');
+
+    return `<svg viewBox="0 0 60 60" class="${extraClass || 'unit-svg'}">
+      ${wingsSvg}
+      <!-- Body (2~3 head SD proportion) -->
+      <rect x="19" y="36" width="22" height="17" rx="8" fill="${c.outfit}" stroke="#3c2a1e" stroke-width="1.8"/>
+      <!-- Head -->
+      <circle cx="30" cy="23" r="14.5" fill="${c.skin}" stroke="#3c2a1e" stroke-width="1.8"/>
+      <!-- Hair -->
+      <path d="M15 22 C15 11 45 11 45 22 C41 16 19 16 15 22 Z" fill="${c.hair}" stroke="#3c2a1e" stroke-width="1.4"/>
+      ${crownSvg}
+      <!-- Anime Eyes & Blush -->
+      <ellipse cx="24.5" cy="24" rx="2.4" ry="3" fill="#2c1d14"/>
+      <ellipse cx="35.5" cy="24" rx="2.4" ry="3" fill="#2c1d14"/>
+      <circle cx="23.8" cy="23" r="0.9" fill="#fff"/>
+      <circle cx="34.8" cy="23" r="0.9" fill="#fff"/>
+      <ellipse cx="20.5" cy="27.5" rx="2.4" ry="1.3" fill="#ff9ca8" opacity="0.7"/>
+      <ellipse cx="39.5" cy="27.5" rx="2.4" ry="1.3" fill="#ff9ca8" opacity="0.7"/>
+      <path d="M27.5 29 Q30 31.5 32.5 29" fill="none" stroke="#3c2a1e" stroke-width="1.5" stroke-linecap="round"/>
+      ${weaponSvg}
+    </svg>`;
+  }
+
+  const MONSTER_IMG_MAP = {
+    dust: 'assets/mon-dust.png',
+    socks: 'assets/mon-socks.png',
+    dishes: 'assets/mon-dishes.png',
+    laundry: 'assets/mon-laundry.png',
+    toy: 'assets/mon-toy.png',
+    homework: 'assets/mon-homework.png',
+    bill: 'assets/mon-bill.png',
+    belly: 'assets/mon-belly.png',
+    late: 'assets/mon-late.png',
+    nag: 'assets/mon-nag.png',
+    trash: 'assets/mon-trash.png',
+    deadline: 'assets/mon-deadline.png',
+    insomnia: 'assets/mon-insomnia.png',
+    darkbill: 'assets/mon-darkbill.png',
+    overtime: 'assets/mon-overtime.png',
+    choreking: 'assets/mon-choreking.png',
+    boss_w10: 'assets/boss_w10.png',
+    boss_w20: 'assets/boss_w20.png',
+    boss_w30: 'assets/boss_w30.png',
+    boss_w40: 'assets/boss_w40.png',
+    boss_w45: 'assets/boss_w45.png'
+  };
+
+  function renderMonsterSvg(m) {
+    if (m.isFinalBoss) {
+      const phase = m.bossPhase || 1;
+      const bossImg = phase === 1 ? 'assets/boss-mom-1.png' : phase === 2 ? 'assets/boss-mom-2.png' : 'assets/boss-mom-3.png';
+      return `<img src="${bossImg}" alt="${m.name}" class="monster-svg" draggable="false">`;
+    }
+    const tid = m.typeId || 'dust';
+    if (MONSTER_IMG_MAP[tid]) {
+      return `<img src="${MONSTER_IMG_MAP[tid]}" alt="${m.name}" class="monster-svg" draggable="false">`;
+    }
+    return '';
+  }
+
+  // =========================================================================
+  // 6. Game State & Loop
+  // =========================================================================
+  const game = {
+    running: false,
+    mode: 'solo', // solo | coop
+    coopCode: '',
+    coopRole: 'host',
+    gold: CONFIG.START_GOLD,
+    totalGoldEarned: CONFIG.START_GOLD,
+    kills: 0,
+    wave: 1,
+    waveTimer: 0,
+    waveSpawnLeft: 0,
+    spawnCooldown: 0,
+    autoGoldTimer: 0,
+    lockMode: false,
+    selectedSlot: null,
+    slots: new Array(CONFIG.MAX_SLOTS).fill(null), // { uid, charId, locked, cd, stunUntil, slowUntil, silenceUntil }
+    partnerUnitsCount: 0,
+    monsters: [],
+    projectiles: [],
+    highestRarity: '성장',
+    bossSkillTimer: 0,
+    danger50Warned: false,
+    uidSeq: 1
+  };
+
+  // Path waypoints (percentage of battlefield)
+  const WAYPOINTS = [
+    { x: 10, y: 12 }, { x: 90, y: 12 },
+    { x: 90, y: 88 }, { x: 10, y: 88 }
+  ];
+
+  function getMonsterPos(m) {
+    const seg = m.seg % 4;
+    const a = WAYPOINTS[seg];
+    const b = WAYPOINTS[(seg + 1) % 4];
+    return {
+      x: a.x + (b.x - a.x) * m.t,
+      y: a.y + (b.y - a.y) * m.t
+    };
+  }
+
+  function unlockDex(charId) {
+    if (!dexUnlocked.has(charId)) {
+      dexUnlocked.add(charId);
+      localStorage.setItem('fcd_dex', JSON.stringify([...dexUnlocked]));
+    }
+    const order = ['성장','일반','희귀','영웅','전설','신화','노인'];
+    const r = CHARACTERS[charId].rarity;
+    if (order.indexOf(r) > order.indexOf(game.highestRarity)) game.highestRarity = r;
+  }
+
+  function unlockEnemyDex(enemyId) {
+    if (!enemyDexUnlocked.has(enemyId)) {
+      enemyDexUnlocked.add(enemyId);
+      localStorage.setItem('fcd_enemy_dex', JSON.stringify([...enemyDexUnlocked]));
+    }
+  }
+
+  function rollAdultChar() {
+    const total = CONFIG.ADULT_PROBS.reduce((s, p) => s + p.weight, 0);
+    let r = Math.random() * total;
+    let pickedRarity = '일반';
+    for (const p of CONFIG.ADULT_PROBS) {
+      r -= p.weight;
+      if (r <= 0) { pickedRarity = p.rarity; break; }
+    }
+    const pool = ADULT_POOLS[pickedRarity];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function showBanner(text, isBoss) {
+    const fx = document.getElementById('fxLayer');
+    const div = document.createElement('div');
+    div.className = 'banner-alert' + (isBoss ? ' boss-warn' : '');
+    div.textContent = text;
+    fx.appendChild(div);
+    setTimeout(() => div.remove(), 1850);
+  }
+
+  function spawnPopText(xPct, yPct, txt) {
+    const fx = document.getElementById('fxLayer');
+    const el = document.createElement('div');
+    el.className = 'pop-text';
+    el.style.left = xPct + '%';
+    el.style.top = yPct + '%';
+    el.textContent = txt;
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 750);
+  }
+
+  function spawnAttackFx(x1, y1, x2, y2, charObj, isCrit) {
+    const fx = document.getElementById('fxLayer');
+    if (!fx || fx.childElementCount > 40) return;
+    const rarity = charObj.rarity;
+    const id = charObj.id;
+    const byId = {
+      newborn:  { col:'#ff8fb8', icon:'🍼', hit:'💕', ring:false },
+      baby:     { col:'#7ce8ff', icon:'🫧', hit:'💧', ring:false },
+      toddler:  { col:'#a4f06b', icon:'🌟', hit:'💫', ring:true  },
+      child:    { col:'#ffb84d', icon:'🖍️', hit:'✨', ring:false },
+      teen:     { col:'#b388ff', icon:'🎧', hit:'⚡', ring:false },
+      mom:      { col:'#ff5c93', icon:'🍳', hit:'💖', ring:true  },
+      dad:      { col:'#3d9bff', icon:'💼', hit:'💙', ring:false },
+      super_mom:{ col:'#d55cff', icon:'🔮', hit:'💥', ring:true  },
+      super_dad:{ col:'#9a4dff', icon:'⚡', hit:'⚡', ring:true  },
+      myth_mom: { col:'#ff66d9', icon:'🌟', hit:'🌈', ring:true  },
+      myth_dad: { col:'#00e5ff', icon:'⚔️', hit:'⚡', ring:true  }
+    };
+    const byRarity = {
+      '성장': { col:'#7ce8ff', icon:'⭐', hit:'✨', ring:false },
+      '일반': { col:'#ff77a9', icon:'💗', hit:'💖', ring:false },
+      '희귀': { col:'#2be38a', icon:'💠', hit:'💚', ring:false },
+      '영웅': { col:'#3da9ff', icon:'❄️', hit:'⚡', ring:true  },
+      '노인': { col:'#ff8533', icon:'🔥', hit:'🔥', ring:true  },
+      '전설': { col:'#c45eff', icon:'🔮', hit:'💥', ring:true  },
+      '신화': { col:'#ffd43b', icon:'🌟', hit:'🌈', ring:true  }
+    };
+    const style = byId[id] || byRarity[rarity] || { col:'#7ce8ff', icon:'⭐', hit:'✨', ring:false };
+    const shot = document.createElement('div');
+    shot.className = 'atk-shot';
+    shot.style.left = x1 + '%';
+    shot.style.top = y1 + '%';
+    shot.style.background = `radial-gradient(circle, #fff 0%, ${style.col} 75%, transparent 100%)`;
+    shot.style.boxShadow = `0 0 12px ${style.col}, 0 0 4px #fff`;
+    shot.textContent = style.icon;
+    fx.appendChild(shot);
+    requestAnimationFrame(() => {
+      shot.style.left = x2 + '%';
+      shot.style.top = y2 + '%';
+      shot.style.transform = `translate(-50%, -50%) scale(${isCrit ? 1.35 : 1.05}) rotate(180deg)`;
+    });
+    setTimeout(() => {
+      shot.remove();
+      const burst = document.createElement('div');
+      burst.className = 'hit-burst';
+      burst.style.left = x2 + '%';
+      burst.style.top = y2 + '%';
+      burst.textContent = isCrit ? '💥' : style.hit;
+      fx.appendChild(burst);
+      setTimeout(() => burst.remove(), 290);
+      if (style.ring || isCrit || charObj.splash) {
+        const ring = document.createElement('div');
+        ring.className = 'skill-ring';
+        ring.style.left = x2 + '%';
+        ring.style.top = y2 + '%';
+        ring.style.borderColor = isCrit ? '#ff4757' : style.col;
+        ring.style.boxShadow = `0 0 10px ${isCrit ? '#ff4757' : style.col}`;
+        fx.appendChild(ring);
+        setTimeout(() => ring.remove(), 350);
+      }
+    }, 145);
+  }
+
+  // =========================================================================
+  // 7. Grid Rendering & Touch Drag / Tap Merge
+  // =========================================================================
+  function getSlotCenterPct(idx) {
+    const col = idx % 6;
+    const row = Math.floor(idx / 6);
+    return {
+      x: 15.5 + (col + 0.5) * (69 / 6),
+      y: 18 + (row + 0.5) * (64 / 5)
+    };
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('unitGrid');
+    grid.innerHTML = '';
+    const selUnit = game.selectedSlot !== null ? game.slots[game.selectedSlot] : null;
+    for (let i = 0; i < CONFIG.MAX_SLOTS; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.idx = String(i);
+      if (game.selectedSlot === i) slot.classList.add('selected');
+      const u = game.slots[i];
+      if (selUnit && i !== game.selectedSlot && u && canMerge(selUnit, u)) {
+        slot.classList.add('merge-target');
+      }
+      if (u) {
+        const c = CHARACTERS[u.charId];
+        const auraCls = c.rarity === '희귀' ? 'aura-rare' : c.rarity === '영웅' ? 'aura-hero' : c.rarity === '전설' ? 'aura-legend' : c.rarity === '신화' ? 'aura-mythic' : '';
+        slot.className += ' ' + auraCls;
+        const node = document.createElement('div');
+        node.className = 'unit-node' + (u.stunUntil > Date.now() ? ' stunned' : '');
+        node.id = 'unit-' + i;
+        node.innerHTML = renderCharSvg(u.charId) +
+          (u.locked ? '<span class="unit-lock">🔒</span>' : '') +
+          `<span class="unit-tier-dot">${c.name}</span>`;
+        slot.appendChild(node);
+      }
+
+      // Pointer drag-and-drop + tap support
+      slot.addEventListener('pointerdown', (e) => onSlotPointerDown(i, e));
+      grid.appendChild(slot);
+    }
+  }
+
+  function onSlotPointerDown(idx, e) {
+    if (!game.running) return;
+    e.preventDefault();
+    if (game.lockMode && game.slots[idx]) {
+      game.slots[idx].locked = !game.slots[idx].locked;
+      renderGrid();
+      return;
+    }
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let moved = false;
+    let ghost = null;
+    let lastX = startX;
+    let lastY = startY;
+
+    const onMove = (ev) => {
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      if (!moved && Math.hypot(lastX - startX, lastY - startY) > 8 && game.slots[idx]) {
+        moved = true;
+        ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        ghost.innerHTML = renderCharSvg(game.slots[idx].charId);
+        document.body.appendChild(ghost);
+      }
+      if (ghost) {
+        ghost.style.left = lastX + 'px';
+        ghost.style.top = lastY + 'px';
+      }
+    };
+
+    const finish = (ev) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      const x = (ev && ev.clientX) || lastX;
+      const y = (ev && ev.clientY) || lastY;
+      if (ghost) { ghost.remove(); ghost = null; }
+
+      const hit = document.elementFromPoint(x, y);
+      const slotEl = hit && hit.closest ? hit.closest('.slot[data-idx]') : null;
+      const targetIdx = slotEl ? Number(slotEl.dataset.idx) : idx;
+
+      if (moved && targetIdx !== idx && game.slots[idx]) {
+        if (game.slots[targetIdx]) {
+          if (!tryMerge(idx, targetIdx)) {
+            const tmp = game.slots[targetIdx];
+            game.slots[targetIdx] = game.slots[idx];
+            game.slots[idx] = tmp;
+          }
+        } else {
+          game.slots[targetIdx] = game.slots[idx];
+          game.slots[idx] = null;
+        }
+        game.selectedSlot = null;
+      } else {
+        if (game.selectedSlot !== null && game.selectedSlot !== idx && game.slots[game.selectedSlot] && game.slots[idx] && canMerge(game.slots[game.selectedSlot], game.slots[idx])) {
+          tryMerge(game.selectedSlot, idx);
+          game.selectedSlot = null;
+        } else {
+          game.selectedSlot = (game.selectedSlot === idx) ? null : idx;
+        }
+      }
+      renderGrid();
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', finish, { once: true });
+    window.addEventListener('pointercancel', finish, { once: true });
+  }
+
+  function canMerge(a, b) {
+    if (!a || !b || a.locked || b.locked) return false;
+    if (a.charId !== b.charId) return false;
+    const c = CHARACTERS[a.charId];
+    if (c.stage <= 5) return true; // newborn..teen
+    if (c.stage === 6 && c.rarity === '일반') return true; // mom+mom or dad+dad -> elder
+    return false;
+  }
+
+  function tryMerge(fromIdx, toIdx) {
+    const a = game.slots[fromIdx];
+    const b = game.slots[toIdx];
+    if (!canMerge(a, b)) return false;
+    const c = CHARACTERS[a.charId];
+    let nextId = null;
+    if (c.stage < 5) {
+      nextId = NEXT_GROWTH[a.charId];
+    } else if (c.stage === 5) {
+      nextId = rollAdultChar();
+    } else if (c.stage === 6 && c.rarity === '일반') {
+      const elders = a.charId === 'mom' ? ['grandma_p', 'grandma_m'] : ['grandpa_p', 'grandpa_m'];
+      nextId = elders[Math.floor(Math.random() * elders.length)];
+    }
+    if (!nextId) return false;
+
+    const nextChar = CHARACTERS[nextId];
+    game.slots[fromIdx] = null;
+    game.slots[toIdx] = {
+      uid: game.uidSeq++,
+      charId: nextId,
+      locked: (nextChar.rarity === '전설' || nextChar.rarity === '신화'),
+      cd: 0, stunUntil: 0, slowUntil: 0, silenceUntil: 0
+    };
+    unlockDex(nextId);
+
+    const pos = getSlotCenterPct(toIdx);
+    spawnPopText(pos.x, pos.y, `✨ ${nextChar.name}!`);
+    if (nextChar.rarity === '신화') {
+      playSfx('mythic');
+      showBanner('✨ 신화 캐릭터 등장! ✨', false);
+    } else {
+      playSfx('merge');
+    }
+    checkComboMissions();
+    addQuestProgress('merge', 1);
+    return true;
+  }
+
+  function summonNewborn() {
+    if (game.gold < CONFIG.SUMMON_COST) return;
+    const emptyIdx = game.slots.findIndex((s) => s === null);
+    if (emptyIdx === -1) {
+      showBanner('배치 공간이 가득 찼어요! 합성해 주세요', false);
+      return;
+    }
+    game.gold -= CONFIG.SUMMON_COST;
+    const roll = Math.random();
+    const firstId = roll < 0.55 ? 'newborn' : roll < 0.83 ? 'baby' : roll < 0.95 ? 'toddler' : 'child';
+    game.slots[emptyIdx] = {
+      uid: game.uidSeq++, charId: firstId, locked: false,
+      cd: 0, stunUntil: 0, slowUntil: 0, silenceUntil: 0
+    };
+    unlockDex(firstId);
+    if (firstId !== 'newborn') {
+      const p = getSlotCenterPct(emptyIdx);
+      spawnPopText(p.x, p.y, `✨ ${CHARACTERS[firstId].name}!`);
+    }
+    // 15% chance twin bonus summon into another empty slot
+    if (Math.random() < 0.15) {
+      const secondIdx = game.slots.findIndex((s) => s === null);
+      if (secondIdx !== -1) {
+        game.slots[secondIdx] = {
+          uid: game.uidSeq++, charId: 'newborn', locked: false,
+          cd: 0, stunUntil: 0, slowUntil: 0, silenceUntil: 0
+        };
+        unlockDex('newborn');
+        const p2 = getSlotCenterPct(secondIdx);
+        spawnPopText(p2.x, p2.y, '👶👶 쌍둥이!');
+      }
+    }
+    playSfx('summon');
+    renderGrid();
+    checkComboMissions();
+    updateHud();
+  }
+
+  // =========================================================================
+  // 8. Wave Spawning, Combat, Boss Mechanics & End Conditions
+  // =========================================================================
+  function startWave(w) {
+    game.wave = w;
+    const dCfg = DIFFICULTIES[selectedDifficulty] || DIFFICULTIES.normal;
+    const maxW = dCfg.maxWaves;
+    const isFinal = (w === maxW);
+    const isMidBoss = !isFinal && (w % 10 === 0 || (selectedDifficulty === 'normal' && w === 45));
+    game.waveTimer = isFinal ? 0 : (isMidBoss ? 30 : Math.max(10, 20 - Math.floor((w - 1) / 5)));
+    if (isFinal) {
+      game.waveSpawnLeft = 0;
+      const bossHp = Math.round(750000 * dCfg.hpMult * (maxW / 50));
+      game.monsters.push({
+        id: 'boss_' + w, name: '흑화된 엄마 – 분노의 여왕',
+        hp: bossHp, maxHp: bossHp, spd: 5.5 * dCfg.spdMult, def: Math.round(45 * dCfg.defMult), gold: 800,
+        seg: 0, t: 0, isBoss: true, isFinalBoss: true, bossPhase: 1, timeLeft: 40
+      });
+      unlockEnemyDex('boss_w50');
+      showBanner(`👑 ${w}W 최종 보스: 흑화된 엄마 등장! (40초 제한)`, true);
+      syncBgmPlayback();
+    } else if (isMidBoss) {
+      game.waveSpawnLeft = 10;
+      const bossIdx = (w === 45) ? 4 : ((Math.floor(w / 10) - 1) % WAVE_BOSSES.length);
+      const info = WAVE_BOSSES[bossIdx];
+      const bossBoost = (info.typeId === 'boss_w10') ? 1.0 : 1.8;
+      const midHp = Math.round(2800 * Math.pow(1.09, Math.min(w - 5, 75)) * (1 + w * 0.06) * bossBoost * dCfg.hpMult);
+      game.monsters.push({
+        id: 'mid_' + w, typeId: info.typeId, skillKind: info.skill, name: info.name,
+        hp: midHp, maxHp: midHp, spd: 7.2 * dCfg.spdMult, def: Math.round((4 + w * 0.6) * dCfg.defMult), gold: 60 + w * 2,
+        seg: 0, t: 0, isBoss: true, isFinalBoss: false, timeLeft: 40
+      });
+      const dexKey = info.typeId.startsWith('boss_') ? info.typeId : 'wb_' + info.typeId;
+      unlockEnemyDex(dexKey);
+      showBanner(`⚠️ ${w}웨이브 보스: ${info.name} 등장! (40초 제한)`, true);
+      syncBgmPlayback();
+    } else {
+      game.waveSpawnLeft = 7 + Math.min(18, Math.floor(w / 2));
+      syncBgmPlayback();
+    }
+    game.spawnCooldown = 0.4;
+    updateHud();
+  }
+
+  function spawnNormalMonster() {
+    let pool = MONSTER_TYPES;
+    if (selectedDifficulty === 'hard') pool = MONSTER_TYPES.concat(HARD_MONSTERS);
+    else if (selectedDifficulty === 'dark') pool = MONSTER_TYPES.concat(HARD_MONSTERS, DARK_MONSTERS);
+    const t = pool[Math.floor(Math.random() * pool.length)];
+    unlockEnemyDex(t.id);
+    const dCfg = DIFFICULTIES[selectedDifficulty] || DIFFICULTIES.normal;
+    const scale = Math.pow(1.09, Math.min(game.wave - 1, 75)) * (1 + game.wave * 0.12) * dCfg.hpMult;
+    const hp = Math.round(t.hp * scale);
+    game.monsters.push({
+      id: 'm_' + (game.uidSeq++), typeId: t.id, name: t.name,
+      hp, maxHp: hp, spd: (t.spd + Math.min(8, game.wave * 0.16)) * dCfg.spdMult,
+      def: Math.round((t.def + game.wave * 0.8) * dCfg.defMult), gold: Math.max(1, Math.floor(t.gold * 0.6)) + Math.floor(game.wave / 10),
+      seg: 0, t: 0, color: t.color
+    });
+  }
+
+  function tickGame(dt) {
+    if (!game.running) return;
+    const now = Date.now();
+
+    // Miner auto-mining every 4s (in-run only)
+    if (game.miners > 0) {
+      if (!Array.isArray(game.minerTimers)) game.minerTimers = [];
+      while (game.minerTimers.length < game.miners) game.minerTimers.push(0);
+      for (let mi = 0; mi < game.miners; mi++) {
+        game.minerTimers[mi] += dt;
+        if (game.minerTimers[mi] >= 2.4) {
+          game.minerTimers[mi] -= 2.4;
+          game.ores += 1;
+          spawnPopText(18, 12, '+1💎');
+          updateHud();
+        }
+      }
+    }
+
+    // Auto gold every 5s
+    const artB = getArtifactBonuses();
+    game.autoGoldTimer += dt * 1000;
+    if (game.autoGoldTimer >= CONFIG.AUTO_GOLD_INTERVAL_MS) {
+      game.autoGoldTimer -= CONFIG.AUTO_GOLD_INTERVAL_MS;
+      const autoAmt = CONFIG.AUTO_GOLD_AMOUNT + artB.autoGoldBonus;
+      game.gold += autoAmt;
+      game.totalGoldEarned += autoAmt;
+      playSfx('gold');
+      spawnPopText(50, 12, `+${autoAmt}🪙`);
+    }
+
+    // Spawn wave monsters & advance wave by timer or full clear (keeping remaining monsters!)
+    if (game.waveSpawnLeft > 0) {
+      game.spawnCooldown -= dt;
+      if (game.spawnCooldown <= 0) {
+        spawnNormalMonster();
+        game.waveSpawnLeft--;
+        game.spawnCooldown = Math.max(0.38, 0.95 - game.wave * 0.01);
+      }
+    }
+    if (game.wave < getMaxWaves()) {
+      game.waveTimer -= dt;
+      const allCleared = (game.waveSpawnLeft <= 0 && game.monsters.length === 0);
+      if (allCleared || game.waveTimer <= 0) {
+        const clearBonus = allCleared ? (6 + Math.floor(game.wave * 0.5)) : 3;
+        game.gold += clearBonus;
+        game.totalGoldEarned += clearBonus;
+        spawnPopText(50, 48, allCleared ? `웨이브 클리어 +${clearBonus}🪙` : `다음 웨이브 +${clearBonus}🪙`);
+        if (allCleared) recordWaveClear(game.wave);
+        startWave(game.wave + 1);
+      }
+    } else if (game.waveSpawnLeft <= 0 && game.monsters.length === 0) {
+      recordWaveClear(game.wave);
+      endGame(true);
+      return;
+    }
+
+    // Move monsters & check final boss / mid-boss phases & skills & 60s boss timer
+    for (const m of game.monsters) {
+      if (m.isBoss && typeof m.timeLeft === 'number') {
+        m.timeLeft -= dt;
+        if (m.timeLeft <= 0) {
+          endGame(false, `${m.name}을(를) 40초 안에 처치하지 못했어요!`);
+          return;
+        }
+      }
+    }
+    const activeBoss = game.monsters.find((m) => m.isBoss);
+    if (activeBoss && !activeBoss.isFinalBoss) {
+      game.bossSkillTimer += dt;
+      const midCd = selectedDifficulty === 'dark' ? 3.5 : selectedDifficulty === 'hard' ? 4.2 : 5.0;
+      if (game.bossSkillTimer >= midCd) {
+        game.bossSkillTimer = 0;
+        const hasShield = game.slots.some((u) => u && u.charId === 'myth_dad');
+        const activeSlots = game.slots.filter(Boolean);
+        const dCfg = DIFFICULTIES[selectedDifficulty] || DIFFICULTIES.normal;
+        const stunMs = Math.round(1600 * dCfg.stunMult);
+
+        if (selectedDifficulty === 'normal') {
+          if (!hasShield && activeSlots.length) {
+            for (let k = 0; k < Math.min(2, activeSlots.length); k++) {
+              const pick = activeSlots[Math.floor(Math.random() * activeSlots.length)];
+              pick.stunUntil = Math.max(pick.stunUntil, now + stunMs);
+            }
+            showBanner(`💥 ${activeBoss.name}의 방해 공격!`, true);
+          }
+        } else {
+          const sk = activeBoss.skillKind || 'chore';
+          const cnt = selectedDifficulty === 'dark' ? 3 : 2;
+          if (sk === 'homework') {
+            for (let k = 0; k < cnt; k++) spawnNormalMonster();
+            if (!hasShield && activeSlots.length) {
+              for (let k = 0; k < cnt; k++) activeSlots[Math.floor(Math.random() * activeSlots.length)].silenceUntil = now + 3000;
+            }
+            showBanner(`📚 ${activeBoss.name}: 숙제 폭탄 소환!`, true);
+          } else if (sk === 'bill') {
+            const drain = selectedDifficulty === 'dark' ? 15 : 8;
+            game.gold = Math.max(0, game.gold - drain);
+            showBanner(`⚡ ${activeBoss.name}: 누진세 골드 -${drain}🪙!`, true);
+          } else if (sk === 'overtime') {
+            if (!hasShield) {
+              activeSlots.forEach((u) => {
+                u.slowUntil = Math.max(u.slowUntil, now + 3200);
+                if (selectedDifficulty === 'dark' && Math.random() < 0.35) u.stunUntil = Math.max(u.stunUntil, now + stunMs);
+              });
+            }
+            showBanner(`💼 ${activeBoss.name}: 야근 지시(전체 둔화)!`, true);
+          } else if (sk === 'chore') {
+            const healAmt = Math.round(activeBoss.maxHp * (selectedDifficulty === 'dark' ? 0.10 : 0.06));
+            activeBoss.hp = Math.min(activeBoss.maxHp, activeBoss.hp + healAmt);
+            for (let k = 0; k < cnt; k++) spawnNormalMonster();
+            showBanner(`🧹 ${activeBoss.name}: 집안일 리셋(체력 회복)!`, true);
+          } else if (sk === 'baby') {
+            if (!hasShield && activeSlots.length) {
+              for (let k = 0; k < Math.min(4, activeSlots.length); k++) {
+                const pick = activeSlots[Math.floor(Math.random() * activeSlots.length)];
+                pick.stunUntil = Math.max(pick.stunUntil, now + stunMs);
+              }
+            }
+            activeBoss.spd *= 1.15;
+            showBanner(`🍼 ${activeBoss.name}: 울음 폭탄 & 폭풍 질주!`, true);
+          }
+        }
+      }
+    }
+    if (activeBoss && activeBoss.isFinalBoss) {
+      const ratio = activeBoss.hp / activeBoss.maxHp;
+      if (ratio <= 0.30 && activeBoss.bossPhase < 3) {
+        activeBoss.bossPhase = 3;
+        showBanner('🔥 각성한 흑화 엄마! (3단계)', true);
+      } else if (ratio <= 0.70 && activeBoss.bossPhase < 2) {
+        activeBoss.bossPhase = 2;
+        showBanner('👑 흑화된 엄마 변신! (2단계)', true);
+      }
+      game.bossSkillTimer += dt;
+      const baseInt = activeBoss.bossPhase === 3 ? 5.5 : 8.5;
+      const skillInterval = selectedDifficulty === 'dark' ? baseInt * 0.65 : selectedDifficulty === 'hard' ? baseInt * 0.8 : baseInt;
+      if (game.bossSkillTimer >= skillInterval) {
+        game.bossSkillTimer = 0;
+        const sk = BOSS_SKILLS[Math.floor(Math.random() * BOSS_SKILLS.length)];
+        showBanner(`⚠️ ${sk.name}`, true);
+        const hasShield = game.slots.some((u) => u && u.charId === 'myth_dad');
+        if (selectedDifficulty === 'hard' || selectedDifficulty === 'dark') {
+          const extra = selectedDifficulty === 'dark' ? 3 : 2;
+          for (let k = 0; k < extra; k++) spawnNormalMonster();
+        }
+        game.slots.forEach((u) => {
+          if (!u) return;
+          const chance = selectedDifficulty === 'dark' ? 0.50 : selectedDifficulty === 'hard' ? 0.38 : 0.25;
+          if (sk.effect === 'stun' && !hasShield && Math.random() < chance) u.stunUntil = now + 1700;
+          else if (sk.effect === 'slow') u.slowUntil = now + 2600;
+          else if (sk.effect === 'silence') u.silenceUntil = now + 2500;
+          else if (sk.effect === 'rage' && !hasShield && Math.random() < chance) u.stunUntil = now + 1800;
+        });
+      }
+    }
+
+    for (const m of game.monsters) {
+      const spd = m.slowUntil > now ? m.spd * 0.65 : m.spd;
+      m.t += (spd * dt) / 100;
+      if (m.t >= 1) { m.t -= 1; m.seg = (m.seg + 1) % 4; }
+    }
+
+    // Check defeat condition
+    if (game.monsters.length >= CONFIG.DEFEAT_MONSTER_LIMIT) {
+      endGame(false);
+      return;
+    }
+
+    // Family units attack
+    const mythMomBuff = game.slots.some((u) => u && u.charId === 'myth_mom') ? 1.25 : 1.0;
+    const grandmaBuff = game.slots.some((u) => u && u.charId === 'grandma_p') ? 1.18 : 1.0;
+    const grandmaSpdBuff = game.slots.some((u) => u && u.charId === 'grandma_m') ? 1.18 : 1.0;
+    const pLvInfo = getPlayerLevelInfo(playerXp);
+    const artAtkMult = 1 + (artB.atkPct + (game.oreAtkLv || 0) * 0.5 + pLvInfo.atkBonusPct) / 100;
+    const artSpdMult = 1 + (artB.spdPct + (game.oreSpdLv || 0) * 0.5) / 100;
+
+    for (let i = 0; i < CONFIG.MAX_SLOTS; i++) {
+      const u = game.slots[i];
+      if (!u || u.stunUntil > now) continue;
+      const c = CHARACTERS[u.charId];
+      const charSpdMult = 1 + ((artB.charSpd[u.charId] || 0) / 100);
+      const spdMult = (u.slowUntil > now ? 0.6 : 1.0) * grandmaSpdBuff * artSpdMult * charSpdMult;
+      u.cd -= dt * c.spd * spdMult;
+      if (u.cd > 0 || game.monsters.length === 0) continue;
+
+      const uPos = getSlotCenterPct(i);
+      let target = null;
+      let bestDist = Infinity;
+      const effRange = c.range + artB.rangeBonus;
+      for (const m of game.monsters) {
+        const mp = getMonsterPos(m);
+        const d = Math.hypot(mp.x - uPos.x, mp.y - uPos.y);
+        if (d <= effRange && d < bestDist) { bestDist = d; target = m; }
+      }
+      if (!target) continue;
+
+      u.cd = 1.0;
+      const effDef = Math.max(0, target.def - artB.defShred);
+      const bossMult = target.isBoss ? (1 + artB.bossDmgPct / 100) : 1.0;
+      const totalCrit = artB.critChance + (game.oreCritLv || 0) * 0.5;
+      const critMult = (Math.random() * 100 < totalCrit) ? 2.0 : 1.0;
+      const charLvMult = 1 + ((charLevels[u.charId] || 0) * 0.15);
+      const charArtMult = 1 + ((artB.charAtk[u.charId] || 0) / 100);
+      const dmg = Math.max(2, Math.round((c.atk * charLvMult * charArtMult * mythMomBuff * grandmaBuff * artAtkMult * bossMult * critMult) - effDef));
+      target.hp -= dmg;
+      if (u.charId === 'newborn' && u.silenceUntil <= now) target.slowUntil = now + 900;
+
+      // Splash for area attackers
+      if (['mom','super_mom','myth_mom','aunt_sm','grandpa_m'].includes(u.charId)) {
+        const tp = getMonsterPos(target);
+        for (const m2 of game.monsters) {
+          if (m2 !== target) {
+            const p2 = getMonsterPos(m2);
+            if (Math.hypot(p2.x - tp.x, p2.y - tp.y) < 14) m2.hp -= Math.round(dmg * 0.55);
+          }
+        }
+      }
+
+      const node = document.getElementById('unit-' + i);
+      if (node) {
+        node.classList.remove('attacking');
+        void node.offsetWidth;
+        node.classList.add('attacking');
+      }
+      const tpFx = getMonsterPos(target);
+      spawnAttackFx(uPos.x, uPos.y, tpFx.x, tpFx.y, c, critMult > 1);
+    }
+
+    // Remove dead monsters & award gold
+    const alive = [];
+    for (const m of game.monsters) {
+      if (m.hp <= 0) {
+        game.kills++;
+        addQuestProgress('kill', 1);
+        if (m.isBoss) addQuestProgress('boss', 1);
+        const gGain = m.gold + artB.killGold;
+        game.gold += gGain;
+        game.totalGoldEarned += gGain;
+        const mp = getMonsterPos(m);
+        spawnPopText(mp.x, mp.y, `✨ +${gGain}🪙`);
+      } else {
+        alive.push(m);
+      }
+    }
+    game.monsters = alive;
+
+    renderMonsters();
+    updateHud();
+  }
+
+  function renderMonsters() {
+    const layer = document.getElementById('monsterLayer');
+    layer.innerHTML = '';
+    for (const m of game.monsters) {
+      const pos = getMonsterPos(m);
+      const el = document.createElement('div');
+      el.className = 'monster-node' + (m.isBoss ? ' boss' : '');
+      el.style.left = pos.x + '%';
+      el.style.top = pos.y + '%';
+      const pct = Math.max(0, Math.min(100, (m.hp / m.maxHp) * 100));
+      el.innerHTML = `<div class="m-hp-track"><div class="m-hp-fill" style="width:${pct}%"></div></div>` + renderMonsterSvg(m);
+      layer.appendChild(el);
+    }
+  }
+
+  function updateHud() {
+    const maxW = getMaxWaves();
+    const sec = game.wave < maxW ? ` · ${Math.max(0, Math.ceil(game.waveTimer))}초` : '';
+    document.getElementById('hudWave').textContent = `🌊 ${game.wave}/${maxW}${sec}`;
+    document.getElementById('hudGold').textContent = `🪙 ${game.gold}`;
+    const mineBtn = document.getElementById('btnMineHud');
+    if (mineBtn) mineBtn.textContent = `⛏️${game.miners || 0} · 💎${game.ores || 0}`;
+    const mineStrip = document.getElementById('battleMineStrip');
+    if (mineStrip) {
+      const mCnt = game.miners || 0;
+      if (mCnt > 0) {
+        mineStrip.classList.remove('hidden');
+        if (mineStrip.dataset.cnt !== String(mCnt)) {
+          mineStrip.dataset.cnt = String(mCnt);
+          const workers = Array.from({ length: mCnt }, (_, idx) => `<span class="battle-mine-worker" style="animation-delay:${(idx * 0.48).toFixed(2)}s;">👷⛏️</span>`).join('');
+          mineStrip.innerHTML = `<div class="battle-mine-tunnel"><div class="battle-mine-lane"><span>🛒</span>${workers}<span>💎🪨</span></div></div><span id="battleMineOreTxt" style="white-space:nowrap;">💎 ${game.ores || 0}개</span>`;
+        } else {
+          const oreEl = document.getElementById('battleMineOreTxt');
+          if (oreEl) oreEl.textContent = `💎 ${game.ores || 0}개`;
+        }
+      } else {
+        mineStrip.dataset.cnt = '0';
+        mineStrip.classList.add('hidden');
+      }
+    }
+    const mEl = document.getElementById('hudMonsters');
+    const isDanger = game.monsters.length > 50;
+    if (isDanger && !game.danger50Warned) {
+      game.danger50Warned = true;
+      showBanner('⚠️ 위험! 몬스터 50마리 초과!', true);
+    } else if (game.monsters.length < 40) {
+      game.danger50Warned = false;
+    }
+    mEl.textContent = (isDanger ? '⚠️ 위험! ' : '👾 ') + `${game.monsters.length} / ${CONFIG.DEFEAT_MONSTER_LIMIT}`;
+    mEl.className = 'hud-pill' + (isDanger ? ' danger' : '');
+    document.getElementById('btnSummon').disabled = game.gold < CONFIG.SUMMON_COST;
+
+    const boss = game.monsters.find((m) => m.isBoss);
+    const wrap = document.getElementById('bossBarWrap');
+    if (boss) {
+      wrap.classList.remove('hidden');
+      const tTxt = typeof boss.timeLeft === 'number' ? ` · ⏱️ ${Math.max(0, Math.ceil(boss.timeLeft))}초` : '';
+      document.getElementById('bossNameLabel').textContent = `👑 ${boss.name}${tTxt}`;
+      document.getElementById('bossHpText').textContent = `${Math.max(0, Math.round(boss.hp))} / ${boss.maxHp}`;
+      document.getElementById('bossBarFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    } else {
+      wrap.classList.add('hidden');
+    }
+  }
+
+  function openEndingPreview() {
+    if (bgmAudio) bgmAudio.pause();
+    openModal('🎬 평화로운(?) 일상 엔딩', `
+      <img src="assets/ending.gif" alt="승리 엔딩 애니메이션" style="width:100%;max-height:360px;object-fit:contain;border-radius:16px;background:#000;display:block;margin:0 auto 8px;">
+      <audio src="assets/ending.mp3" autoplay controls style="width:100%;margin-bottom:10px;"></audio>
+      <p style="font-size:13.5px;line-height:1.5;background:#fff4e2;padding:10px 12px;border-radius:14px;text-align:center;">
+        "으아아악—!" 흑화가 풀린 엄마가 평화로운 집으로 돌아와<br>
+        ...결국 맴매를 들고 아이를 혼내고 있네요! 😅💐
+      </p>
+    `);
+  }
+
+  function endGame(isVictory, defeatReason) {
+    game.running = false;
+    if (isVictory && bgmAudio) bgmAudio.pause();
+    const dCfg = DIFFICULTIES[selectedDifficulty] || DIFFICULTIES.normal;
+    if (isVictory) {
+      clearedDiffs.add(selectedDifficulty);
+      localStorage.setItem('fcd_cleared_diffs', JSON.stringify([...clearedDiffs]));
+      refreshDifficultyBar();
+    }
+    const ticketGain = isVictory ? dCfg.winTickets : 1;
+    const metaGain = game.kills;
+    const expGain = isVictory ? 50 * 2 : 50;
+    const prevLv = getPlayerLevelInfo(playerXp).lv;
+    gachaTickets += ticketGain;
+    metaGold += metaGain;
+    playerXp += expGain;
+    const nextLvInfo = getPlayerLevelInfo(playerXp);
+    const leveledUp = nextLvInfo.lv > prevLv;
+    localStorage.setItem('fcd_tickets', String(gachaTickets));
+    localStorage.setItem('fcd_meta_gold', String(metaGold));
+    localStorage.setItem('fcd_player_xp', String(playerXp));
+    addQuestProgress('play', 1);
+    if (isVictory) addQuestProgress('win', 1);
+    refreshGachaBadge();
+    refreshPlayerLevelBar();
+    refreshQuestBadge();
+    const title = isVictory ? '🎉 승리! 평화로운(?) 일상 엔딩!' : '😢 아쉽지만 패배...';
+    const storyHtml = isVictory
+      ? `<img src="assets/ending.gif" alt="승리 엔딩 애니메이션" style="width:100%;max-height:310px;object-fit:contain;border-radius:16px;background:#000;display:block;margin:0 auto 8px;">
+         <audio src="assets/ending.mp3" autoplay controls style="width:100%;margin-bottom:8px;"></audio>
+         <p style="font-size:13.5px;line-height:1.5;background:#fff4e2;padding:10px 12px;border-radius:14px;">
+          흑화된 엄마가 괴성을 지르며 일반 엄마로 돌아왔어요!<br>
+          평화로운 집 안으로 들어가 보니... 맴매를 들고 아이를 혼내고 있는 일상 엔딩! 😅💐
+         </p>`
+      : `<p style="font-size:14px;line-height:1.5;">${defeatReason || '몬스터가 100마리 이상 쌓여 마을이 어질러졌어요! 다시 도전해 보세요.'}</p>`;
+
+    openModal(title, `
+      ${storyHtml}
+      <div style="background:#fff2d6;border:1.5px solid #ffb947;border-radius:12px;padding:10px;margin:10px 0;text-align:center;font-weight:800;color:#9b4800;line-height:1.6;">
+        ⭐ 경험치 +${expGain} EXP${isVictory ? ' (승리 ×2!)' : ''} → Lv.${nextLvInfo.lv}${leveledUp ? ' 🎉 LEVEL UP!' : ''}<br>
+        🎟️ 뽑기 쿠폰 +${ticketGain}장 (보유: ${gachaTickets}장)<br>
+        🪙 유물 골드 +${metaGain} (처치 ${game.kills}마리 · 보유: ${metaGold}🪙)
+      </div>
+      <table class="stat-table">
+        <tr><td>도달 웨이브</td><td><b>${game.wave} / ${CONFIG.MAX_WAVES}</b></td></tr>
+        <tr><td>처치한 몬스터</td><td><b>${game.kills}마리</b></td></tr>
+        <tr><td>총 획득 골드</td><td><b>${game.totalGoldEarned} 골드</b></td></tr>
+        <tr><td>최고 등급 캐릭터</td><td><b>${game.highestRarity}</b></td></tr>
+      </table>
+      <button class="primary-pill-btn" id="resRetryBtn">🔄 다시 플레이</button>
+      <button class="primary-pill-btn" style="background:#7b5b43;" id="resHomeBtn">🏠 시작 화면</button>
+    `);
+    document.getElementById('resRetryBtn').onclick = () => { closeModal(); startBattle(game.mode); };
+    document.getElementById('resHomeBtn').onclick = () => { closeModal(); showScreen('startScreen'); };
+  }
+
+  // =========================================================================
+  // 9. Modals (Info, Dex, Co-op, Invite, HowTo, Settings, Tutorial)
+  // =========================================================================
+  function openModal(title, html) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+  document.getElementById('modalCloseBtn').onclick = closeModal;
+
+  function getEnemyDexStats(e) {
+    const allM = [...MONSTER_TYPES, ...HARD_MONSTERS, ...DARK_MONSTERS];
+    const found = allM.find((m) => m.id === e.id);
+    if (found) {
+      return { hpText: `❤️ ${found.hp.toLocaleString()}`, def: String(found.def), spd: String(found.spd), note: '1웨이브 기준 (웨이브마다 상승)' };
+    }
+    if (e.id === 'boss_w50') {
+      return { hpText: '❤️ 750,000', def: '45', spd: '5.5', note: '일반 750,000 · 어려움 3,300,000 · 흑화 11,250,000' };
+    }
+    const wMatch = e.kind.match(/(\d+)웨이브/);
+    const w = wMatch ? Number(wMatch[1]) : 10;
+    const bossBoost = (e.id === 'boss_w10') ? 1.0 : 1.8;
+    const midHp = Math.round(2800 * Math.pow(1.09, Math.min(w - 5, 75)) * (1 + w * 0.06) * bossBoost);
+    return { hpText: `❤️ ${midHp.toLocaleString()}`, def: String(Math.round(4 + w * 0.6)), spd: '7.2', note: `일반 ${w}W 기준 (어려움 ×2.2 · 흑화 ×5.0)` };
+  }
+
+  function openDexModal(tab = 'family') {
+    const ownedArtCnt = ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length;
+    const tabsHtml = `<div class="dex-tabs">
+      <button class="dex-tab ${tab === 'family' ? 'active' : ''}" id="tabFamilyDex">👨‍👩‍👧‍👦 가족 (${dexUnlocked.size}/${Object.keys(CHARACTERS).length})</button>
+      <button class="dex-tab ${tab === 'enemy' ? 'active' : ''}" id="tabEnemyDex">👾 적 (${enemyDexUnlocked.size}/${ENEMY_DEX.length})</button>
+      <button class="dex-tab ${tab === 'artifact' ? 'active' : ''}" id="tabArtifactDex">🏺 유물 (${ownedArtCnt}/${ARTIFACTS.length})</button>
+    </div>`;
+
+    if (tab === 'artifact') {
+      const cards = ARTIFACTS.map((a) => {
+        const lv = ownedArtifacts[a.id] || 0;
+        const gain = lv > 0 ? Math.round(a.val * (1 + (lv - 1) * 0.25)) : a.val;
+        const statTxt = a.desc.replace(/\d+/, String(gain));
+        return `<div class="dex-item ${lv > 0 ? '' : 'locked'}" data-adex="${a.id}">
+          <div style="font-size:34px;line-height:1.15;margin:4px 0;">${a.icon}</div>
+          <div class="dex-name">${lv > 0 ? a.name : '???'}</div>
+          <div class="dex-rar">${a.rarity}${lv > 0 ? ` · Lv.${lv}` : ' · 미보유'}</div>
+          <div style="font-size:10.5px;color:#8a4f16;margin-top:2px;">${lv > 0 ? statTxt : '뽑기로 해금'}</div>
+        </div>`;
+      }).join('');
+      openModal(`📖 유물 도감 (${ownedArtCnt}/${ARTIFACTS.length})`, `${tabsHtml}<div class="dex-grid">${cards}</div>`);
+      document.getElementById('tabFamilyDex').onclick = () => openDexModal('family');
+      document.getElementById('tabEnemyDex').onclick = () => openDexModal('enemy');
+      document.getElementById('tabArtifactDex').onclick = () => openDexModal('artifact');
+      document.querySelectorAll('.dex-item[data-adex]').forEach((el) => {
+        el.onclick = () => {
+          const a = ARTIFACTS.find((x) => x.id === el.dataset.adex);
+          const lv = a ? (ownedArtifacts[a.id] || 0) : 0;
+          if (!a || lv <= 0) return;
+          const gain = Math.round(a.val * (1 + (lv - 1) * 0.25));
+          openModal(`${a.icon} ${a.name} (${a.rarity})`, `
+            <div style="text-align:center;font-size:52px;margin:6px 0;">${a.icon}</div>
+            <table class="stat-table">
+              <tr><td>보유 레벨</td><td><b>Lv.${lv}</b></td></tr>
+              <tr><td>현재 효과</td><td><b>${a.desc.replace(/\d+/, String(gain))}</b></td></tr>
+            </table>
+            <button class="menu-btn primary" style="margin-top:10px;width:100%;" id="backToArtifactDex">← 유물 도감으로</button>
+          `);
+          document.getElementById('backToArtifactDex').onclick = () => openDexModal('artifact');
+        };
+      });
+      return;
+    }
+
+    if (tab === 'enemy') {
+      const cards = ENEMY_DEX.map((e) => {
+        const has = enemyDexUnlocked.has(e.id);
+        const st = getEnemyDexStats(e);
+        return `<div class="dex-item ${has ? '' : 'locked'}" data-eid="${e.id}">
+          <img src="${e.img}" alt="${e.name}" class="unit-svg" style="max-height:76px;margin:0 auto;" draggable="false">
+          <div class="dex-name">${has ? e.name : '???'}</div>
+          <div class="dex-rar">${e.kind}</div>
+          <div style="font-size:10.5px;color:#b83227;font-weight:800;margin-top:2px;">${has ? st.hpText : '❤️ ???'}</div>
+        </div>`;
+      }).join('');
+      openModal(`📖 적 도감 (${enemyDexUnlocked.size}/${ENEMY_DEX.length})`, `${tabsHtml}<div class="dex-grid">${cards}</div>`);
+      document.getElementById('tabFamilyDex').onclick = () => openDexModal('family');
+      document.getElementById('tabEnemyDex').onclick = () => openDexModal('enemy');
+      document.getElementById('tabArtifactDex').onclick = () => openDexModal('artifact');
+      document.querySelectorAll('.dex-item[data-eid]').forEach((el) => {
+        el.onclick = () => {
+          const e = ENEMY_DEX.find((x) => x.id === el.dataset.eid);
+          if (!e || !enemyDexUnlocked.has(e.id)) return;
+          const st = getEnemyDexStats(e);
+          openModal(`${e.name} (${e.kind})`, `
+            <div style="text-align:center;"><img src="${e.img}" alt="${e.name}" style="max-height:110px;margin:0 auto;"></div>
+            <table class="stat-table">
+              <tr><td>구분</td><td>${e.kind}</td></tr>
+              <tr><td>체력</td><td><b>${st.hpText}</b> <span style="font-size:11px;color:#7b5b43;">(${st.note})</span></td></tr>
+              <tr><td>방어력</td><td>${st.def}</td></tr>
+              <tr><td>이동속도</td><td>${st.spd}</td></tr>
+              <tr><td>특징</td><td>${e.desc}</td></tr>
+            </table>
+            <button class="menu-btn primary" style="margin-top:10px;width:100%;" id="backToEnemyDex">← 적 도감으로</button>
+          `);
+          document.getElementById('backToEnemyDex').onclick = () => openDexModal('enemy');
+        };
+      });
+      return;
+    }
+
+    const cards = Object.values(CHARACTERS).map((c) => {
+      const has = dexUnlocked.has(c.id);
+      const cLv = charLevels[c.id] || 0;
+      const realAtk = Math.round(c.atk * (1 + cLv * 0.15));
+      return `<div class="dex-item ${has ? '' : 'locked'}" data-cid="${c.id}">
+        ${renderCharSvg(c.id)}
+        <div class="dex-name">${has ? c.name : '???'}</div>
+        <div class="dex-rar">${c.rarity} · ${c.prob}</div>
+        <div style="font-size:10.5px;color:#b85314;font-weight:800;margin-top:2px;">${has ? `⚔️ ${realAtk.toLocaleString()}` : '⚔️ ???'}</div>
+      </div>`;
+    }).join('');
+    openModal(`📖 가족 도감 (${dexUnlocked.size}/${Object.keys(CHARACTERS).length})`, `${tabsHtml}<div class="dex-grid">${cards}</div>`);
+    document.getElementById('tabFamilyDex').onclick = () => openDexModal('family');
+    document.getElementById('tabEnemyDex').onclick = () => openDexModal('enemy');
+    document.getElementById('tabArtifactDex').onclick = () => openDexModal('artifact');
+    document.querySelectorAll('.dex-item[data-cid]').forEach((el) => {
+      el.onclick = () => {
+        const c = CHARACTERS[el.dataset.cid];
+        if (!dexUnlocked.has(c.id)) return;
+        openModal(`${c.name} (${c.rarity})`, `
+          <div style="text-align:center;">${renderCharSvg(c.id)}</div>
+          <table class="stat-table">
+            <tr><td>공격력</td><td>${c.atk}</td></tr>
+            <tr><td>공격속도</td><td>초당 ${c.spd}회</td></tr>
+            <tr><td>공격범위</td><td>${c.range}</td></tr>
+            <tr><td>등장 확률</td><td>${c.prob}</td></tr>
+            <tr><td>특수 능력</td><td>${c.skill}</td></tr>
+          </table>
+          <button class="menu-btn primary" style="margin-top:10px;width:100%;" id="backToDex">← 가족 도감으로</button>
+        `);
+        document.getElementById('backToDex').onclick = () => openDexModal('family');
+      };
+    });
+  }
+
+  function openSettingsModal() {
+    openModal('⚙️ 설정', `
+      <div class="toggle-row"><span>배경음악 (BGM)</span><button class="toggle-btn ${settings.bgm ? '' : 'off'}" id="togBgm">${settings.bgm ? '켜짐' : '꺼짐'}</button></div>
+      <div class="toggle-row"><span>효과음 (SFX)</span><button class="toggle-btn ${settings.sfx ? '' : 'off'}" id="togSfx">${settings.sfx ? '켜짐' : '꺼짐'}</button></div>
+      <button class="primary-pill-btn" style="background:#b05cf4;margin-bottom:8px;" id="btnPreviewEnding">🎬 엔딩 애니메이션 미리보기</button>
+      <button class="primary-pill-btn" style="background:#7b5b43;" id="btnQuitHome">🏠 시작 화면으로</button>
+    `);
+    document.getElementById('btnPreviewEnding').onclick = openEndingPreview;
+    document.getElementById('togBgm').onclick = (e) => {
+      settings.bgm = !settings.bgm;
+      localStorage.setItem('fcd_settings', JSON.stringify(settings));
+      e.target.textContent = settings.bgm ? '켜짐' : '꺼짐';
+      e.target.classList.toggle('off', !settings.bgm);
+      syncBgmPlayback();
+    };
+    document.getElementById('togSfx').onclick = (e) => {
+      settings.sfx = !settings.sfx;
+      localStorage.setItem('fcd_settings', JSON.stringify(settings));
+      e.target.textContent = settings.sfx ? '켜짐' : '꺼짐';
+      e.target.classList.toggle('off', !settings.sfx);
+    };
+    document.getElementById('btnQuitHome').onclick = () => { game.running = false; closeModal(); showScreen('startScreen'); };
+  }
+
+  function openCoopModal() {
+    openModal('🤝 2인 협동 플레이', `
+      <p style="font-size:13.5px;line-height:1.5;margin-top:0;">같은 미니앱에 초대된 친구와 <b>방 코드</b>를 공유해 실시간으로 함께 50웨이브에 도전할 수 있어요!</p>
+      <button class="primary-pill-btn" id="btnCreateRoom">🏠 방 만들기 (방 코드 생성)</button>
+      <hr style="border:none;border-top:1px solid #ead8bc;margin:14px 0;">
+      <input class="input-box" id="roomCodeInput" placeholder="방 코드 5자리 입력 (예: A7K2P)" maxlength="6">
+      <button class="primary-pill-btn" style="background:linear-gradient(180deg,#5eb8ff,#368ce2);" id="btnJoinRoom">🚪 방 코드로 입장</button>
+      <div id="coopMsg" style="font-size:12.5px;color:#d64545;margin-top:8px;text-align:center;"></div>
+    `);
+    document.getElementById('btnCreateRoom').onclick = async () => {
+      if (location.hostname.endsWith('github.io')) {
+        document.getElementById('coopMsg').textContent = '웹 버전에서는 서버가 없어 2인 협동을 사용할 수 없어요. 혼자 플레이로 바로 즐길 수 있어요!';
+        return;
+      }
+      try {
+        const res = await fetch('api/room/create', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({state:{wave:1}}) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.ok) {
+          game.coopCode = data.code; game.coopRole = 'host';
+          closeModal(); startBattle('coop');
+          showBanner(`방 코드: ${data.code}`, false);
+        }
+      } catch {
+        document.getElementById('coopMsg').textContent = '서버 연결에 실패했어요. 혼자 플레이로 바로 즐길 수 있어요!';
+      }
+    };
+    document.getElementById('btnJoinRoom').onclick = async () => {
+      if (location.hostname.endsWith('github.io')) {
+        document.getElementById('coopMsg').textContent = '웹 버전에서는 서버가 없어 2인 협동을 사용할 수 없어요. 혼자 플레이로 바로 즐길 수 있어요!';
+        return;
+      }
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      try {
+        const res = await fetch('api/room/join', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code}) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.ok) {
+          game.coopCode = data.code; game.coopRole = data.role;
+          closeModal(); startBattle('coop');
+        } else {
+          document.getElementById('coopMsg').textContent = data.error || '입장에 실패했어요.';
+        }
+      } catch {
+        document.getElementById('coopMsg').textContent = '서버 연결에 실패했어요.';
+      }
+    };
+  }
+
+  // Real co-op sync loop (every 2s when in coop mode)
+  setInterval(async () => {
+    if (!game.running || game.mode !== 'coop' || !game.coopCode) return;
+    if (location.hostname.endsWith('github.io')) return;
+    try {
+      const payload = game.coopRole === 'host'
+        ? { code: game.coopCode, role: 'host', state: { wave: game.wave, monsters: game.monsters.length, units: game.slots.filter(Boolean).length } }
+        : { code: game.coopCode, role: 'guest', guest_units: game.slots.filter(Boolean).map((u) => u.charId) };
+      const res = await fetch('api/room/sync', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.ok) {
+        const partnerCnt = game.coopRole === 'host' ? (data.guest_units || []).length : ((data.state && data.state.units) || 0);
+        document.getElementById('coopStrip').textContent = `🤝 방 ${game.coopCode} | ${data.has_guest ? `파트너 가족 ${partnerCnt}명 함께 전투중!` : '파트너 입장 대기중...'}`;
+      }
+    } catch {}
+  }, 2000);
+
+  // =========================================================================
+  // 10. Screen Navigation & Init
+  // =========================================================================
+  function showScreen(id) {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('battleScreen').classList.add('hidden');
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function openGachaModal(lastPulled, tab = 'artifact') {
+    const tabsHtml = `<div class="dex-tabs">
+      <button class="dex-tab ${tab === 'artifact' ? 'active' : ''}" id="tabGachaArtifact">🏺 유물 (62종)</button>
+      <button class="dex-tab ${tab === 'char' ? 'active' : ''}" id="tabGachaChar">👨‍👩‍👧‍👦 캐릭터 (24종)</button>
+    </div>`;
+
+    if (tab === 'char') {
+      const charList = Object.values(CHARACTERS);
+      const ownedCharCnt = charList.filter((c) => (charLevels[c.id] || 0) > 0).length;
+      const pullHtml = lastPulled
+        ? `<div class="artifact-pull-card">
+            <div style="text-align:center;">${renderCharSvg(lastPulled.id)}</div>
+            <div style="font-family:'Jua',sans-serif;font-size:17px;color:#5b2e00;">${lastPulled.name} <span style="font-size:12px;color:#b85314;">(${lastPulled.rarity} · Lv.${charLevels[lastPulled.id]})</span></div>
+            <div style="font-size:13px;font-weight:700;color:#8a4b0f;margin-top:2px;">공격력 영구 +${charLevels[lastPulled.id] * 15}% 적용!</div>
+          </div>`
+        : '';
+      const cards = charList.map((c) => {
+        const lv = charLevels[c.id] || 0;
+        const upCost = 20 * lv;
+        return `<div class="dex-item ${lv ? '' : 'locked'}" data-gcid="${c.id}" style="${lv ? 'cursor:pointer;' : ''}">
+          ${renderCharSvg(c.id)}
+          <div class="dex-name">${lv ? c.name : '???'}</div>
+          <div class="dex-rar">${lv ? `Lv.${lv} (+${lv * 15}%) · ⬆️${upCost}🪙` : c.rarity}</div>
+        </div>`;
+      }).join('');
+
+      openModal(`🎟️ 캐릭터 뽑기 · 강화 (${ownedCharCnt}/${charList.length})`, `
+        ${tabsHtml}
+        ${pullHtml}
+        <div style="background:#fff7e6;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.55;margin-bottom:10px;color:#5b432b;">
+          <b>🎟️ 쿠폰:</b> ${gachaTickets}장 · <b>🪙 유물 골드:</b> ${metaGold}골드<br>
+          <span style="color:#b85314;">💡 보유한 캐릭터를 누르면 골드로 영구 공격력(+15%/Lv)을 강화할 수 있어요!</span>
+        </div>
+        <button class="primary-pill-btn" id="btnPullChar" ${gachaTickets < 1 ? 'disabled style="opacity:0.5;margin-bottom:8px;"' : 'style="margin-bottom:8px;"'}>
+          ✨ 쿠폰 1장 써서 캐릭터 뽑기! (${gachaTickets}장)
+        </button>
+        <button class="primary-pill-btn" id="btnGoCharDex" style="background:#7b5b43;margin-bottom:12px;">📖 가족 도감 바로가기</button>
+        <div class="dex-grid">${cards}</div>
+      `);
+
+      document.getElementById('tabGachaArtifact').onclick = () => openGachaModal(null, 'artifact');
+      document.getElementById('tabGachaChar').onclick = () => openGachaModal(null, 'char');
+      document.getElementById('btnGoCharDex').onclick = () => openDexModal('family');
+      document.getElementById('btnPullChar').onclick = () => {
+        if (gachaTickets < 1) return;
+        gachaTickets -= 1;
+        localStorage.setItem('fcd_tickets', String(gachaTickets));
+        const r = Math.random() * 100;
+        const rar = r < 42 ? '성장' : r < 68 ? '일반' : r < 84 ? '희귀' : r < 93 ? '영웅' : r < 97 ? '노인' : r < 99 ? '전설' : '신화';
+        const pool = charList.filter((x) => x.rarity === rar);
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        charLevels[picked.id] = (charLevels[picked.id] || 0) + 1;
+        localStorage.setItem('fcd_char_levels', JSON.stringify(charLevels));
+        unlockDex(picked.id);
+        refreshGachaBadge();
+        playSfx(rar === '신화' || rar === '전설' ? 'mythic' : 'merge');
+        openGachaModal(picked, 'char');
+      };
+
+      document.querySelectorAll('.dex-item[data-gcid]').forEach((el) => {
+        el.onclick = () => {
+          const c = CHARACTERS[el.dataset.gcid];
+          const lv = c ? (charLevels[c.id] || 0) : 0;
+          if (!c || lv < 1) return;
+          const upCost = 20 * lv;
+          openModal(`${c.name} (Lv.${lv})`, `
+            <div style="text-align:center;">${renderCharSvg(c.id)}</div>
+            <table class="stat-table">
+              <tr><td>등급</td><td>${c.rarity}</td></tr>
+              <tr><td>현재 영구 보너스</td><td>공격력 +${lv * 15}%</td></tr>
+              <tr><td>다음 레벨 (Lv.${lv + 1})</td><td>공격력 +${(lv + 1) * 15}%</td></tr>
+              <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>
+            </table>
+            <button class="primary-pill-btn" id="btnUpgradeChar" ${metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
+              ⬆️ 캐릭터 업그레이드 (${upCost}🪙)
+            </button>
+            <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackCharGacha">← 캐릭터 목록으로</button>
+          `);
+          document.getElementById('btnBackCharGacha').onclick = () => openGachaModal(null, 'char');
+          document.getElementById('btnUpgradeChar').onclick = () => {
+            if (metaGold < upCost) return;
+            metaGold -= upCost;
+            charLevels[c.id] = lv + 1;
+            localStorage.setItem('fcd_meta_gold', String(metaGold));
+            localStorage.setItem('fcd_char_levels', JSON.stringify(charLevels));
+            playSfx('merge');
+            openGachaModal(c, 'char');
+          };
+        };
+      });
+      return;
+    }
+
+    const ownedCnt = Object.keys(ownedArtifacts).length;
+    const b = getArtifactBonuses();
+    const pullHtml = lastPulled
+      ? `<div class="artifact-pull-card">
+          <div style="font-size:34px;">${lastPulled.icon}</div>
+          <div style="font-family:'Jua',sans-serif;font-size:17px;color:#5b2e00;">${lastPulled.name} <span style="font-size:12px;color:#b85314;">(${lastPulled.rarity} · Lv.${ownedArtifacts[lastPulled.id]})</span></div>
+          <div style="font-size:13px;font-weight:700;color:#8a4b0f;margin-top:2px;">${lastPulled.desc}</div>
+        </div>`
+      : '';
+    const cards = ARTIFACTS.map((a) => {
+      const lv = ownedArtifacts[a.id] || 0;
+      const upCost = 20 * lv;
+      const effVal = lv ? Math.round(a.val * (1 + (lv - 1) * 0.25)) : a.val;
+      return `<div class="dex-item ${lv ? '' : 'locked'}" data-aid="${a.id}" style="${lv ? 'cursor:pointer;' : ''}">
+        <div style="font-size:26px;line-height:1.2;">${a.icon}</div>
+        <div class="dex-name">${lv ? a.name : '???'}</div>
+        <div class="dex-rar">${lv ? `Lv.${lv} (+${effVal}) · ⬆️${upCost}🪙` : a.rarity}</div>
+      </div>`;
+    }).join('');
+
+    openModal(`🎟️ 유물 뽑기 · 강화 (${ownedCnt}/${ARTIFACTS.length})`, `
+      ${tabsHtml}
+      ${pullHtml}
+      <div style="background:#fff7e6;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.55;margin-bottom:10px;color:#5b432b;">
+        <b>🎟️ 쿠폰:</b> ${gachaTickets}장 · <b>🪙 유물 골드:</b> ${metaGold}골드<br>
+        <b>적용 버프:</b> 공격+${b.atkPct}% · 공속+${b.spdPct}% · 보스피해+${b.bossDmgPct}% · 시작골드+${b.startGold} · 치명타+${b.critChance}%<br>
+        <span style="color:#b85314;">💡 보유한 유물을 누르면 골드로 업그레이드할 수 있어요!</span>
+      </div>
+      <button class="primary-pill-btn" id="btnPullArtifact" ${gachaTickets < 1 ? 'disabled style="opacity:0.5;margin-bottom:8px;"' : 'style="margin-bottom:8px;"'}>
+        ✨ 쿠폰 1장 써서 유물 뽑기! (${gachaTickets}장)
+      </button>
+      <button class="primary-pill-btn" id="btnGoArtifactDex" style="background:#7b5b43;margin-bottom:12px;">📖 유물 도감 바로가기</button>
+      <div class="dex-grid">${cards}</div>
+    `);
+
+    document.getElementById('tabGachaArtifact').onclick = () => openGachaModal(null, 'artifact');
+    document.getElementById('tabGachaChar').onclick = () => openGachaModal(null, 'char');
+    document.getElementById('btnGoArtifactDex').onclick = () => openDexModal('artifact');
+
+    document.querySelectorAll('.dex-item[data-aid]').forEach((el) => {
+      el.onclick = () => {
+        const a = ARTIFACTS.find((x) => x.id === el.dataset.aid);
+        const lv = a ? (ownedArtifacts[a.id] || 0) : 0;
+        if (!a || lv < 1) return;
+        const upCost = 20 * lv;
+        const curVal = Math.round(a.val * (1 + (lv - 1) * 0.25));
+        const nextVal = Math.round(a.val * (1 + lv * 0.25));
+        openModal(`${a.icon} ${a.name} (Lv.${lv})`, `
+          <div style="text-align:center;font-size:48px;margin:6px 0;">${a.icon}</div>
+          <table class="stat-table">
+            <tr><td>등급</td><td>${a.rarity}</td></tr>
+            <tr><td>현재 효과</td><td>${a.desc} (적용: +${curVal})</td></tr>
+            <tr><td>다음 레벨 (Lv.${lv + 1})</td><td>적용 수치 +${nextVal}</td></tr>
+            <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>
+          </table>
+          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
+            ⬆️ 유물 업그레이드 (${upCost}🪙)
+          </button>
+          <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackGacha">← 유물 목록으로</button>
+        `);
+        document.getElementById('btnBackGacha').onclick = () => openGachaModal(null, 'artifact');
+        document.getElementById('btnUpgradeArtifact').onclick = () => {
+          if (metaGold < upCost) return;
+          metaGold -= upCost;
+          ownedArtifacts[a.id] = lv + 1;
+          localStorage.setItem('fcd_meta_gold', String(metaGold));
+          localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
+          refreshPlayerLevelBar();
+          playSfx('merge');
+          openGachaModal(a, 'artifact');
+        };
+      };
+    });
+
+    document.getElementById('btnPullArtifact').onclick = () => {
+      if (gachaTickets < 1) return;
+      gachaTickets -= 1;
+      localStorage.setItem('fcd_tickets', String(gachaTickets));
+      const r = Math.random() * 100;
+      const rar = r < 45 ? '일반' : r < 73 ? '희귀' : r < 86 ? '영웅' : r < 96 ? '전용' : '전설';
+      const pool = ARTIFACTS.filter((x) => x.rarity === rar);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      ownedArtifacts[picked.id] = (ownedArtifacts[picked.id] || 0) + 1;
+      localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
+      refreshGachaBadge();
+      playSfx(rar === '전설' ? 'mythic' : 'merge');
+      openGachaModal(picked);
+    };
+  }
+
+  function openMineModal() {
+    const hireCost = 40 + (game.miners || 0) * 35;
+    const canHire = (game.miners || 0) < 3 && game.gold >= hireCost;
+    const atkCost = 1 + (game.oreAtkLv || 0) * 2;
+    const spdCost = 1 + (game.oreSpdLv || 0) * 2;
+    const critCost = 1 + (game.oreCritLv || 0) * 2;
+    const mCnt = game.miners || 0;
+    const mineSceneHtml = mCnt > 0
+      ? `<div class="mine-scene-box">
+           <div class="miner-worker-row">
+             ${Array.from({ length: mCnt }, (_, idx) => `<div class="miner-worker" style="animation-delay:${idx * 0.12}s;"><span>👷</span><span style="font-size:13px;">⛏️💎</span></div>`).join('')}
+           </div>
+           <div style="font-size:11.5px;color:#ffe57f;font-weight:800;">✨ 광부 ${mCnt}명이 열심히 채굴 중! (왕복 1회마다 +${mCnt}💎)</div>
+         </div>`
+      : `<div class="mine-scene-box">
+           <div style="font-size:24px;opacity:0.75;">🪨 💎 🪨</div>
+           <div style="font-size:11.5px;color:#d6c6e0;">아직 광부가 없어요 · 아래에서 광부를 고용해 보세요!</div>
+         </div>`;
+    openModal('⛏️ 광산 & 임시 강화', `
+      ${mineSceneHtml}
+      <div style="font-size:12px;color:#7e6148;margin-bottom:10px;">
+        코인으로 광부를 고용하면 1번 왕복할 때마다 광석(💎)을 캐와요!<br>
+        광석 강화는 <b>이번 판에서만 적용</b>되며 다음 판에는 초기화돼요.
+      </div>
+      <div style="background:#fff7e8;border:1.5px solid #ead4b0;border-radius:14px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:14px;color:#5b2e00;">👷 고용된 광부: ${game.miners || 0} / 3명</strong>
+          <div style="font-size:12px;color:#8a5b2b;">보유 광석: <b>💎 ${game.ores || 0}개</b> (보유 코인: ${game.gold}🪙)</div>
+        </div>
+        <button class="btn ${canHire ? 'btn-primary' : 'btn-soft'}" id="btnHireMiner" style="padding:8px 12px;font-size:12.5px;" ${(game.miners || 0) >= 3 ? 'disabled' : ''}>
+          ${(game.miners || 0) >= 3 ? '최대 고용' : `+1명 (${hireCost}🪙)`}
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn ${(game.ores || 0) >= atkCost ? 'btn-primary' : 'btn-soft'}" id="btnOreAtk" style="width:100%;justify-content:space-between;display:flex;padding:10px 12px;">
+          <span>⚔️ 이번 판 공격력 +0.5% (현재 +${(game.oreAtkLv || 0) * 0.5}%)</span>
+          <b>💎 ${atkCost}</b>
+        </button>
+        <button class="btn ${(game.ores || 0) >= spdCost ? 'btn-primary' : 'btn-soft'}" id="btnOreSpd" style="width:100%;justify-content:space-between;display:flex;padding:10px 12px;">
+          <span>⚡ 이번 판 공속 +0.5% (현재 +${(game.oreSpdLv || 0) * 0.5}%)</span>
+          <b>💎 ${spdCost}</b>
+        </button>
+        <button class="btn ${(game.ores || 0) >= critCost ? 'btn-primary' : 'btn-soft'}" id="btnOreCrit" style="width:100%;justify-content:space-between;display:flex;padding:10px 12px;">
+          <span>💥 이번 판 치명타 +0.5% (현재 +${(game.oreCritLv || 0) * 0.5}%)</span>
+          <b>💎 ${critCost}</b>
+        </button>
+      </div>
+    `);
+    const hireBtn = document.getElementById('btnHireMiner');
+    if (hireBtn) hireBtn.onclick = () => {
+      if ((game.miners || 0) >= 3 || game.gold < hireCost) {
+        showBanner('코인이 부족하거나 최대 인원이에요!', false);
+        return;
+      }
+      game.gold -= hireCost;
+      game.miners = (game.miners || 0) + 1;
+      if (!Array.isArray(game.minerTimers)) game.minerTimers = [];
+      game.minerTimers.push(-((game.miners - 1) * 0.48 % 2.4));
+      playSfx('gold');
+      updateHud();
+      openMineModal();
+    };
+    document.getElementById('btnOreAtk').onclick = () => {
+      if ((game.ores || 0) < atkCost) { showBanner('광석이 부족해요!', false); return; }
+      game.ores -= atkCost;
+      game.oreAtkLv = (game.oreAtkLv || 0) + 1;
+      playSfx('merge');
+      updateHud();
+      openMineModal();
+    };
+    document.getElementById('btnOreSpd').onclick = () => {
+      if ((game.ores || 0) < spdCost) { showBanner('광석이 부족해요!', false); return; }
+      game.ores -= spdCost;
+      game.oreSpdLv = (game.oreSpdLv || 0) + 1;
+      playSfx('merge');
+      updateHud();
+      openMineModal();
+    };
+    document.getElementById('btnOreCrit').onclick = () => {
+      if ((game.ores || 0) < critCost) { showBanner('광석이 부족해요!', false); return; }
+      game.ores -= critCost;
+      game.oreCritLv = (game.oreCritLv || 0) + 1;
+      playSfx('merge');
+      updateHud();
+      openMineModal();
+    };
+  }
+
+  function startBattle(mode) {
+    const artB = getArtifactBonuses();
+    game.mode = mode;
+    game.running = true;
+    game.gold = CONFIG.START_GOLD + artB.startGold;
+    game.totalGoldEarned = game.gold;
+    game.kills = 0;
+    game.monsters = [];
+    game.slots = new Array(CONFIG.MAX_SLOTS).fill(null);
+    game.selectedSlot = null;
+    game.autoGoldTimer = 0;
+    game.bossSkillTimer = 0;
+    game.danger50Warned = false;
+    game.claimedMissions = new Set();
+    game.miners = 0;
+    game.minerTimers = [];
+    game.ores = 0;
+    game.oreAtkLv = 0;
+    game.oreSpdLv = 0;
+    game.oreCritLv = 0;
+    game.highestRarity = '성장';
+
+    const strip = document.getElementById('coopStrip');
+    if (mode === 'coop') { strip.classList.remove('hidden'); strip.textContent = `🤝 방 ${game.coopCode} | 파트너 대기중`; }
+    else strip.classList.add('hidden');
+
+    showScreen('battleScreen');
+    renderGrid();
+    startWave(1);
+    startBgm();
+
+    if (!localStorage.getItem('fcd_tut_seen')) {
+      localStorage.setItem('fcd_tut_seen', '1');
+      openModal('🎓 간단한 튜토리얼', `
+        <p style="font-size:14px;line-height:1.55;">
+          1. 아래 <b>👶 소환</b> 버튼을 눌러 신생아를 소환하세요 (처음 50골드로 5명 바로 소환 가능!).<br>
+          2. 같은 단계 캐릭터 2명을 <b>드래그</b>하거나 <b>차례로 터치</b>하면 다음 단계로 진화해요!<br>
+          3. 청소년 2명을 합성하면 <b>랜덤 성인 가족</b>이 등장하고, 같은 일반 성인 2명을 합치면 <b>노인</b>이 돼요.<br>
+          4. 50웨이브의 <b>흑화된 엄마</b>를 쓰러뜨리면 승리! (몬스터 100마리 이상 쌓이면 패배)
+        </p>
+        <button class="primary-pill-btn" onclick="document.getElementById('modalCloseBtn').click()">확인! 시작할게요</button>
+      `);
+    }
+  }
+
+  document.getElementById('btnSoloStart').onclick = () => startBattle('solo');
+  function openRuneModal() {
+    const info = getPlayerLevelInfo(playerXp);
+    if (info.lv < 5) {
+      openModal('🔒 룬 시스템 잠금', `
+        <div style="text-align:center;padding:12px 6px;">
+          <div style="font-size:44px;margin-bottom:8px;">🔮</div>
+          <p style="font-size:14.5px;line-height:1.6;color:#4b2c1d;">
+            플레이어 <b>Lv.5</b>에 도달하면 <b>룬 시스템</b>이 열려요!<br>
+            (현재: <b>Lv.${info.lv}</b> · 한 판 끝날 때마다 경험치 획득!)
+          </p>
+        </div>
+      `);
+      return;
+    }
+    const rows = RUNES.map((r) => {
+      const lv = runeLevels[r.id] || 0;
+      const isMax = lv >= r.maxLv;
+      const cost = 20 + lv * 20;
+      const canBuy = !isMax && metaGold >= cost;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8f2ff;border:1.5px solid #d5b8ff;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+        <div>
+          <div style="font-weight:800;font-size:14px;color:#3f1d75;">${r.icon} ${r.name} <span style="font-size:12px;color:#7c4dff;">Lv.${lv}/${r.maxLv}</span></div>
+          <div style="font-size:12px;color:#624c85;margin-top:2px;">${r.desc} (현재 +${r.val * lv})</div>
+        </div>
+        <button class="primary-pill-btn rune-up-btn" data-rid="${r.id}" style="width:auto;margin:0;padding:8px 12px;font-size:12.5px;background:linear-gradient(135deg,#7c4dff,#b46cff);${canBuy ? '' : 'opacity:0.45;'}" ${canBuy ? '' : 'disabled'}>
+          ${isMax ? 'MAX' : `강화 ${cost}🪙`}
+        </button>
+      </div>`;
+    }).join('');
+    openModal('🔮 룬 강화 (Lv.5 해금)', `
+      <div style="background:#f3eaff;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#4a2680;margin-bottom:10px;text-align:center;">
+        <b>보유 코인(유물 골드):</b> 🪙 ${metaGold} · 전투 시작 시 자동 적용돼요!
+      </div>
+      ${rows}
+    `);
+    document.querySelectorAll('.rune-up-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const r = RUNES.find((x) => x.id === btn.dataset.rid);
+        if (!r) return;
+        const lv = runeLevels[r.id] || 0;
+        const cost = 20 + lv * 20;
+        if (lv >= r.maxLv || metaGold < cost) return;
+        metaGold -= cost;
+        runeLevels[r.id] = lv + 1;
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        localStorage.setItem('fcd_runes', JSON.stringify(runeLevels));
+        refreshPlayerLevelBar();
+        playSfx('merge');
+        openRuneModal();
+      };
+    });
+  }
+
+  document.getElementById('btnStartGacha').onclick = () => openGachaModal(null);
+  document.getElementById('btnStartRune').onclick = openRuneModal;
+  document.querySelectorAll('.diff-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const d = btn.dataset.diff;
+      const unlocked = d === 'normal' || (d === 'hard' && clearedDiffs.has('normal')) || (d === 'dark' && clearedDiffs.has('hard'));
+      if (!unlocked) {
+        const req = d === 'hard' ? '일반' : '어려움';
+        openModal('🔒 난이도 잠금', `<p style="font-size:14px;line-height:1.5;"><b>${req} 난이도</b> 50웨이브를 먼저 클리어하면 해금돼요!</p>`);
+        return;
+      }
+      selectedDifficulty = d;
+      refreshDifficultyBar();
+    };
+  });
+  function getWaveReward(w) {
+    if (w % 10 === 0) return { gold: 40 + w * 2, tickets: w >= 50 ? 5 : 2, xp: 100 + w * 2 };
+    if (w % 5 === 0)  return { gold: 25 + w * 2, tickets: 1, xp: 50 };
+    return { gold: 10 + w * 2, tickets: 0, xp: 20 };
+  }
+  function recordWaveClear(w) {
+    if (w > bestClearedWave) {
+      bestClearedWave = w;
+      localStorage.setItem('fcd_best_wave', String(bestClearedWave));
+      refreshWaveRewardBadge();
+    }
+  }
+  const WAVE_GRAND_BONUSES = [
+    { target:50,  title:'50웨이브 올클리어 대보상',  tickets:15, gold:1000, xp:1000 },
+    { target:100, title:'100웨이브 올클리어 대보상', tickets:25, gold:2500, xp:2500 },
+    { target:150, title:'150웨이브 올클리어 대보상', tickets:50, gold:5000, xp:5000 }
+  ];
+  function isWaveRangeAllClaimed(target) {
+    for (let w = 1; w <= target; w++) {
+      if (!waveClaimed.has(w)) return false;
+    }
+    return true;
+  }
+  function refreshWaveRewardBadge() {
+    const dot = document.getElementById('waveRewardDot');
+    if (!dot) return;
+    let hasUnclaimed = false;
+    for (let w = 1; w <= bestClearedWave; w++) {
+      if (!waveClaimed.has(w)) { hasUnclaimed = true; break; }
+    }
+    if (!hasUnclaimed) {
+      const grandClaimed = JSON.parse(localStorage.getItem('fcd_wave_grand_claimed') || '{}');
+      hasUnclaimed = WAVE_GRAND_BONUSES.some((g) => !grandClaimed[g.target] && isWaveRangeAllClaimed(g.target));
+    }
+    dot.style.display = hasUnclaimed ? 'inline' : 'none';
+  }
+  function openWaveRewardModal() {
+    const unclaimedList = [];
+    for (let w = 1; w <= bestClearedWave; w++) {
+      if (!waveClaimed.has(w)) unclaimedList.push(w);
+    }
+    const maxShow = Math.max(50, bestClearedWave + 10);
+    const rows = [];
+    for (let w = 1; w <= maxShow; w++) {
+      const rw = getWaveReward(w);
+      const cleared = w <= bestClearedWave;
+      const claimed = waveClaimed.has(w);
+      const rTxt = [
+        rw.gold ? `🪙 ${rw.gold}` : '',
+        rw.tickets ? `🎟️ ${rw.tickets}장` : '',
+        rw.xp ? `⭐ ${rw.xp} EXP` : ''
+      ].filter(Boolean).join(' · ');
+      rows.push(`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:${claimed ? '#f5f2ed' : (cleared ? '#fff5db' : '#fffdf8')};border:1.5px solid ${cleared && !claimed ? '#ffb338' : '#e5d6c3'};border-radius:12px;padding:8px 11px;margin-bottom:6px;">
+        <div>
+          <div style="font-weight:800;font-size:13px;color:#3d2415;">${w % 10 === 0 ? '👑 ' : ''}${w} 웨이브 클리어</div>
+          <div style="font-size:11.5px;color:#8a5219;">${rTxt}</div>
+        </div>
+        <button class="primary-pill-btn wr-claim-btn" data-w="${w}" style="width:auto;margin:0;padding:6px 11px;font-size:11.5px;${cleared && !claimed ? '' : 'opacity:0.45;background:#b8a99a;box-shadow:none;'}" ${cleared && !claimed ? '' : 'disabled'}>
+          ${claimed ? '✅ 완료' : (cleared ? '🎁 받기' : '🔒 미달성')}
+        </button>
+      </div>`);
+    }
+    const grandClaimed = JSON.parse(localStorage.getItem('fcd_wave_grand_claimed') || '{}');
+    const grandHtml = WAVE_GRAND_BONUSES.map((g) => {
+      const ready = isWaveRangeAllClaimed(g.target);
+      const done = !!grandClaimed[g.target];
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:${done ? '#f5f2ed' : (ready ? 'linear-gradient(135deg,#fff0c2,#ffe08a)' : '#faf3e6')};border:1.5px solid ${ready && !done ? '#ff9800' : '#e5d6c3'};border-radius:12px;padding:8px 10px;margin-bottom:6px;">
+        <div>
+          <div style="font-weight:800;font-size:12.5px;color:#5b2e00;">👑 ${g.title}</div>
+          <div style="font-size:11px;color:#8a4b0f;">🎟️ ${g.tickets}장 · 🪙 ${g.gold.toLocaleString()} · ⭐ ${g.xp.toLocaleString()} EXP</div>
+        </div>
+        <button class="primary-pill-btn wg-claim-btn" data-wt="${g.target}" style="width:auto;margin:0;padding:6px 10px;font-size:11.5px;${ready && !done ? '' : 'opacity:0.45;background:#b8a99a;box-shadow:none;'}" ${ready && !done ? '' : 'disabled'}>
+          ${done ? '✅ 완료' : (ready ? '🎁 받기!' : '진행중')}
+        </button>
+      </div>`;
+    }).join('');
+    openModal('🏆 웨이브 돌파 보상', `
+      <div style="background:#fff7e6;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#5b432b;margin-bottom:8px;text-align:center;">
+        <b>최고 돌파 기록:</b> 🌊 <b>${bestClearedWave} 웨이브</b>
+      </div>
+      ${grandHtml}
+      <button class="primary-pill-btn" id="btnClaimAllWaves" style="margin:6px 0 10px;${unclaimedList.length ? '' : 'opacity:0.45;'}" ${unclaimedList.length ? '' : 'disabled'}>
+        ${unclaimedList.length ? `🎁 받을 수 있는 보상 한꺼번에 받기! (${unclaimedList.length}개)` : '모두 수령 완료!'}
+      </button>
+      <div style="max-height:240px;overflow-y:auto;padding-right:2px;">${rows.join('')}</div>
+    `);
+    const claimOne = (w) => {
+      if (w > bestClearedWave || waveClaimed.has(w)) return;
+      const rw = getWaveReward(w);
+      waveClaimed.add(w);
+      if (rw.gold) metaGold += rw.gold;
+      if (rw.tickets) gachaTickets += rw.tickets;
+      if (rw.xp) playerXp += rw.xp;
+    };
+    const saveAll = () => {
+      localStorage.setItem('fcd_wave_claimed', JSON.stringify([...waveClaimed]));
+      localStorage.setItem('fcd_meta_gold', String(metaGold));
+      localStorage.setItem('fcd_tickets', String(gachaTickets));
+      localStorage.setItem('fcd_player_xp', String(playerXp));
+      refreshGachaBadge();
+      refreshPlayerLevelBar();
+      refreshWaveRewardBadge();
+      playSfx('merge');
+      openWaveRewardModal();
+    };
+    const allBtn = document.getElementById('btnClaimAllWaves');
+    if (allBtn && unclaimedList.length) {
+      allBtn.onclick = () => {
+        unclaimedList.forEach(claimOne);
+        saveAll();
+      };
+    }
+    document.querySelectorAll('.wr-claim-btn').forEach((btn) => {
+      btn.onclick = () => {
+        claimOne(Number(btn.dataset.w));
+        saveAll();
+      };
+    });
+    document.querySelectorAll('.wg-claim-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const t = Number(btn.dataset.wt);
+        const g = WAVE_GRAND_BONUSES.find((x) => x.target === t);
+        if (!g || grandClaimed[t] || !isWaveRangeAllClaimed(t)) return;
+        grandClaimed[t] = true;
+        localStorage.setItem('fcd_wave_grand_claimed', JSON.stringify(grandClaimed));
+        metaGold += g.gold;
+        gachaTickets += g.tickets;
+        playerXp += g.xp;
+        saveAll();
+      };
+    });
+  }
+
+  refreshGachaBadge();
+  refreshDifficultyBar();
+  refreshPlayerLevelBar();
+  refreshQuestBadge();
+  refreshAttendBadge();
+  refreshWaveRewardBadge();
+  document.getElementById('btnStartAttend').onclick = openAttendanceModal;
+  document.getElementById('btnStartWaveReward').onclick = openWaveRewardModal;
+  function openQuestModal(tab = 'daily') {
+    const { dState, mState } = loadQuestState();
+    const isDaily = tab === 'daily';
+    const list = isDaily ? DAILY_QUESTS : MONTHLY_QUESTS;
+    const state = isDaily ? dState : mState;
+    const tabsHtml = `
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button class="primary-pill-btn quest-tab-btn" data-qtab="daily" style="margin:0;padding:8px;font-size:13px;${isDaily ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">📅 일일 미션</button>
+        <button class="primary-pill-btn quest-tab-btn" data-qtab="monthly" style="margin:0;padding:8px;font-size:13px;${!isDaily ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">🗓️ 월간 미션</button>
+      </div>
+    `;
+    const rows = list.map((q) => {
+      const cur = Math.min(q.target, state.prog[q.type] || 0);
+      const done = cur >= q.target;
+      const claimed = !!state.claimed[q.id];
+      const pct = Math.round((cur / q.target) * 100);
+      const rewardParts = [];
+      if (q.tickets) rewardParts.push(`🎟️ ${q.tickets}장`);
+      if (q.gold) rewardParts.push(`🪙 ${q.gold}`);
+      if (q.xp) rewardParts.push(`⭐ ${q.xp} EXP`);
+      return `<div style="background:${claimed ? '#f5f2ed' : (done ? '#fff5db' : '#fffdf8')};border:1.5px solid ${done && !claimed ? '#ffb338' : '#e5d6c3'};border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;font-size:13.5px;color:#3d2415;">${q.title}</div>
+            <div style="font-size:12px;color:#8a5219;margin-top:2px;">보상: ${rewardParts.join(' · ')}</div>
+            <div style="height:7px;background:#eadfce;border-radius:999px;overflow:hidden;margin-top:6px;">
+              <div style="height:100%;width:${pct}%;background:${done ? '#43a047' : '#ff8c42'};"></div>
+            </div>
+            <div style="font-size:11px;color:#6b4c30;margin-top:2px;">${cur} / ${q.target}</div>
+          </div>
+          <button class="primary-pill-btn quest-claim-btn" data-qid="${q.id}" style="width:auto;margin:0;padding:8px 12px;font-size:12px;${done && !claimed ? '' : 'opacity:0.45;background:#b8a99a;box-shadow:none;'}" ${done && !claimed ? '' : 'disabled'}>
+            ${claimed ? '수령 완료' : (done ? '🎁 받기' : '진행중')}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+    openModal(isDaily ? '📅 일일 미션 (매일 초기화)' : '🗓️ 월간 미션 (매달 초기화)', `
+      ${tabsHtml}
+      <div style="font-size:12px;color:#6b4c30;margin-bottom:8px;text-align:center;">
+        ${isDaily ? `기준일: ${dState.key}` : `기준월: ${mState.key}`} · 게임을 플레이하면 자동으로 채워져요!
+      </div>
+      ${rows}
+    `);
+    document.querySelectorAll('.quest-tab-btn').forEach((btn) => {
+      btn.onclick = () => openQuestModal(btn.dataset.qtab);
+    });
+    document.querySelectorAll('.quest-claim-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const q = list.find((x) => x.id === btn.dataset.qid);
+        if (!q || state.claimed[q.id] || (state.prog[q.type] || 0) < q.target) return;
+        state.claimed[q.id] = true;
+        localStorage.setItem(isDaily ? 'fcd_daily_quests' : 'fcd_monthly_quests', JSON.stringify(state));
+        if (q.tickets) { gachaTickets += q.tickets; localStorage.setItem('fcd_tickets', String(gachaTickets)); }
+        if (q.gold) { metaGold += q.gold; localStorage.setItem('fcd_meta_gold', String(metaGold)); }
+        if (q.xp) { playerXp += q.xp; localStorage.setItem('fcd_player_xp', String(playerXp)); }
+        refreshGachaBadge();
+        refreshPlayerLevelBar();
+        refreshQuestBadge();
+        playSfx('merge');
+        openQuestModal(tab);
+      };
+    });
+  }
+
+  document.getElementById('btnStartDex').onclick = () => openDexModal('family');
+  document.getElementById('btnStartQuests').onclick = () => openQuestModal('daily');
+  document.getElementById('btnMineHud').onclick = openMineModal;
+  document.getElementById('battleMineStrip').onclick = openMineModal;
+  document.getElementById('btnBattleMission').onclick = openMissionModal;
+  document.getElementById('btnBattleDex').onclick = () => openDexModal('family');
+  document.getElementById('btnStartSettings').onclick = openSettingsModal;
+  document.getElementById('btnBattleSettings').onclick = openSettingsModal;
+  document.getElementById('btnBattleRetreat').onclick = () => {
+    openModal('🏃 후퇴하기', `
+      <p style="font-size:14px;line-height:1.55;text-align:center;">
+        전투를 멈추고 시작 화면으로 돌아갈까요?<br>
+        <span style="font-size:12px;color:#7b5b43;">(현재 판의 배치와 골드는 초기화돼요)</span>
+      </p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="primary-pill-btn" style="background:#7b5b43;margin:0;" id="btnRetreatCancel">계속 싸우기</button>
+        <button class="primary-pill-btn" style="background:#e53935;margin:0;" id="btnRetreatConfirm">🏃 후퇴하기</button>
+      </div>
+    `);
+    document.getElementById('btnRetreatCancel').onclick = closeModal;
+    document.getElementById('btnRetreatConfirm').onclick = () => {
+      game.running = false;
+      if (bgmAudio) bgmAudio.pause();
+      closeModal();
+      showScreen('startScreen');
+    };
+  };
+
+  document.getElementById('btnSummon').onclick = summonNewborn;
+  document.getElementById('btnLockToggle').onclick = (e) => {
+    game.lockMode = !game.lockMode;
+    e.currentTarget.classList.toggle('active', game.lockMode);
+    e.currentTarget.textContent = game.lockMode ? '🔒 잠금중' : '🔓 잠금';
+  };
+  function deleteSelectedUnit() {
+    if (game.selectedSlot === null || !game.slots[game.selectedSlot]) {
+      showBanner('삭제할 캐릭터를 먼저 터치해 선택해 주세요!', false);
+      return;
+    }
+    const idx = game.selectedSlot;
+    const u = game.slots[idx];
+    if (u.locked) {
+      showBanner('🔒 잠긴 캐릭터예요! 잠금 해제 후 삭제할 수 있어요.', false);
+      return;
+    }
+    const p = getSlotCenterPct(idx);
+    game.slots[idx] = null;
+    game.selectedSlot = null;
+    game.gold += 5;
+    game.totalGoldEarned += 5;
+    playSfx('gold');
+    spawnPopText(p.x, p.y, '🗑️ +5🪙');
+    renderGrid();
+    updateHud();
+  }
+  document.getElementById('btnUnitDelete').onclick = deleteSelectedUnit;
+
+  // Main 60fps-capped smooth loop (fixed 100ms logic step for mobile battery efficiency)
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.2, (ts - lastTs) / 1000);
+    lastTs = ts;
+    tickGame(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
