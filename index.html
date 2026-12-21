@@ -115,6 +115,14 @@
   .menu-btn.primary { grid-column: 1 / -1; background: linear-gradient(180deg, #ff8f5c, #f05d36); color: #fff; font-size: 19px; min-height: 54px; }
   .menu-btn.coop { grid-column: 1 / -1; background: linear-gradient(180deg, #5eb8ff, #368ce2); color: #fff; font-size: 17px; }
   .menu-btn.soft { background: #fff3de; color: #5b3d25; border: 1.5px solid #e2c79d; font-size: 14px; }
+  .creator-badge {
+    min-height: 48px; border-radius: 16px;
+    background: rgba(255, 246, 229, 0.85); color: #6e4b30;
+    border: 1.5px dashed #d9bc92;
+    font-family: var(--font-title); font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
   .diff-bar {
     grid-column: 1 / -1;
     display: flex; gap: 6px;
@@ -534,6 +542,7 @@
       <button class="menu-btn soft" id="btnStartDex">📖 도감 (가족·적·유물)</button>
       <button class="menu-btn soft" id="btnStartQuests">📅 일일·월간 미션 <span id="questAlertDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
       <button class="menu-btn soft" id="btnStartWaveReward">🏆 웨이브 보상 <span id="waveRewardDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
+      <div class="creator-badge">제작자:이현준</div>
     </div>
 
     <div class="start-bottom-fabs">
