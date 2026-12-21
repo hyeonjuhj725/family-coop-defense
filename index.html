@@ -2264,10 +2264,8 @@
     openModal('⚙️ 설정', `
       <div class="toggle-row"><span>배경음악 (BGM)</span><button class="toggle-btn ${settings.bgm ? '' : 'off'}" id="togBgm">${settings.bgm ? '켜짐' : '꺼짐'}</button></div>
       <div class="toggle-row"><span>효과음 (SFX)</span><button class="toggle-btn ${settings.sfx ? '' : 'off'}" id="togSfx">${settings.sfx ? '켜짐' : '꺼짐'}</button></div>
-      <button class="primary-pill-btn" style="background:#b05cf4;margin-bottom:8px;" id="btnPreviewEnding">🎬 엔딩 애니메이션 미리보기</button>
       <button class="primary-pill-btn" style="background:#7b5b43;" id="btnQuitHome">🏠 시작 화면으로</button>
     `);
-    document.getElementById('btnPreviewEnding').onclick = openEndingPreview;
     document.getElementById('togBgm').onclick = (e) => {
       settings.bgm = !settings.bgm;
       localStorage.setItem('fcd_settings', JSON.stringify(settings));
