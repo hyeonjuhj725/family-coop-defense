@@ -154,25 +154,37 @@
   .diff-btn.active { background: #ff7e47; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
   .diff-btn.locked { opacity: 0.52; }
   .start-bottom-fabs {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     flex-shrink: 0; margin-top: 2px;
   }
   .gacha-fab {
     position: relative;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 11px 16px; border: 2px solid #fff3c4; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 10px 12px; border: 2px solid #fff3c4; border-radius: 999px;
     background: linear-gradient(135deg, #ff7e47, #ffb338); color: #fff;
-    font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;
+    font-family: 'Jua', sans-serif; font-size: 14.5px; cursor: pointer;
     box-shadow: 0 5px 0 #b85314, 0 8px 18px rgba(0, 0, 0, 0.35);
+    flex: 1; white-space: nowrap;
   }
   .gacha-fab:active { transform: translateY(2px); box-shadow: 0 3px 0 #b85314; }
+  .shop-fab {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 10px 12px; border: 2px solid #d4ffea; border-radius: 999px;
+    background: linear-gradient(135deg, #16a085, #2ecc71); color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 14.5px; cursor: pointer;
+    box-shadow: 0 5px 0 #0e6b58, 0 8px 18px rgba(0, 0, 0, 0.35);
+    flex: 1; white-space: nowrap;
+  }
+  .shop-fab:active { transform: translateY(2px); box-shadow: 0 3px 0 #0e6b58; }
   .rune-fab {
     position: relative;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 11px 16px; border: 2px solid #e6d4ff; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 10px 12px; border: 2px solid #e6d4ff; border-radius: 999px;
     background: linear-gradient(135deg, #7c4dff, #b46cff); color: #fff;
-    font-family: 'Jua', sans-serif; font-size: 16px; cursor: pointer;
+    font-family: 'Jua', sans-serif; font-size: 14.5px; cursor: pointer;
     box-shadow: 0 5px 0 #4d28a8, 0 8px 18px rgba(0, 0, 0, 0.35);
+    flex: 1; white-space: nowrap;
   }
   .rune-fab.locked {
     background: linear-gradient(135deg, #6e637d, #8d829c);
@@ -566,6 +578,7 @@
 
     <div class="start-bottom-fabs">
       <button class="gacha-fab" id="btnStartGacha">🎟️ 뽑기 <span class="gacha-badge" id="gachaTicketBadge">0</span></button>
+      <button class="shop-fab" id="btnStartShop">🛒 상점 <span id="shopAlertDot" style="display:none;color:#ffe57f;font-weight:900;">●</span></button>
       <button class="rune-fab locked" id="btnStartRune">🔒 룬 (Lv.5)</button>
     </div>
   </section>
@@ -1034,6 +1047,9 @@
         const rLv = runeLevels[r.id] || 0;
         if (rLv > 0) b[r.stat] += r.val * rLv;
       }
+    }
+    if (typeof game !== 'undefined' && game && game.running && game.atkBoosterPct) {
+      b.atkPct += game.atkBoosterPct;
     }
     return b;
   }
@@ -2658,10 +2674,17 @@
   }
 
   function startBattle(mode) {
-    const artB = getArtifactBonuses();
+    const shopB = loadShopBoosters();
+    let atkBoost = 0;
+    let goldBoost = 0;
+    if (shopB.atk10 > 0) { atkBoost = 10; shopB.atk10 -= 1; }
+    if (shopB.gold30 > 0) { goldBoost = 30; shopB.gold30 -= 1; }
+    if (atkBoost || goldBoost) saveShopBoosters(shopB);
+    game.atkBoosterPct = atkBoost;
     game.mode = mode;
     game.running = true;
-    game.gold = CONFIG.START_GOLD + artB.startGold;
+    const artB = getArtifactBonuses();
+    game.gold = CONFIG.START_GOLD + artB.startGold + goldBoost;
     game.totalGoldEarned = game.gold;
     game.kills = 0;
     game.monsters = [];
@@ -2756,7 +2779,140 @@
     });
   }
 
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function loadShopDaily() {
+    const today = getTodayKey();
+    try {
+      const s = JSON.parse(localStorage.getItem('fcd_shop_daily') || '{}');
+      if (s.key !== today) return { key: today, counts: {} };
+      return s;
+    } catch { return { key: today, counts: {} }; }
+  }
+  function saveShopDaily(s) { localStorage.setItem('fcd_shop_daily', JSON.stringify(s)); }
+  function loadShopBoosters() {
+    try {
+      const b = JSON.parse(localStorage.getItem('fcd_boosters') || '{}');
+      return { atk10: Number(b.atk10 || 0), gold30: Number(b.gold30 || 0) };
+    } catch { return { atk10: 0, gold30: 0 }; }
+  }
+  function saveShopBoosters(b) { localStorage.setItem('fcd_boosters', JSON.stringify(b)); }
+  function refreshShopBadge() {
+    const dot = document.getElementById('shopAlertDot');
+    if (!dot) return;
+    const s = loadShopDaily();
+    dot.style.display = !(s.counts && s.counts.free_gold) ? 'inline' : 'none';
+  }
+  function openShopModal(toastMsg = '') {
+    const daily = loadShopDaily();
+    const boosters = loadShopBoosters();
+    const c = daily.counts || {};
+    const items = [
+      { id:'free_gold', icon:'🎁', name:'일일 무료 골드', desc:'하루 1회 +50🪙 선물', price:0, left: Math.max(0, 1 - (c.free_gold || 0)), tag:'무료' },
+      { id:'ticket_1',  icon:'🎟️', name:'뽑기 쿠폰 1장', desc:'유물·캐릭터 뽑기권', price:150, left:999 },
+      { id:'ticket_5',  icon:'🎟️', name:'뽑기 쿠폰 5장 묶음', desc:'100골드 할인! (개당 130🪙)', price:650, left:999, tag:'인기' },
+      { id:'xp_book',   icon:'📘', name:'경험치 비약', desc:'플레이어 경험치 +300 EXP (일 2회)', price:200, left: Math.max(0, 2 - (c.xp_book || 0)) },
+      { id:'lucky_box', icon:'🍀', name:'오늘의 행운 상자', desc:'쿠폰 1~3장 / +200~500 EXP / +150~400🪙 랜덤 (일 1회)', price:300, left: Math.max(0, 1 - (c.lucky_box || 0)), tag:'랜덤' },
+      { id:'boost_atk', icon:'⚔️', name:'공격력 +10% 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.atk10}개`, price:120, left:999 },
+      { id:'boost_gold',icon:'🪙', name:'시작 코인 +30 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.gold30}개`, price:100, left:999 }
+    ];
+    const rows = items.map((it) => {
+      const soldOut = it.left <= 0;
+      const canBuy = !soldOut && metaGold >= it.price;
+      const btnText = soldOut ? '완료' : (it.price === 0 ? '받기' : `🪙 ${it.price}`);
+      const tagHtml = it.tag ? `<span style="background:${it.tag==='무료'?'#27ae60':it.tag==='인기'?'#e67e22':'#8e44ad'};color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:5px;">${it.tag}</span>` : '';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff6e5;border:1.5px solid #e2c79d;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;text-align:left;">
+            <span style="font-size:26px;flex-shrink:0;">${it.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;">${it.name}${tagHtml}</div>
+              <div style="font-size:11.5px;color:#785d48;line-height:1.35;">${it.desc}</div>
+            </div>
+          </div>
+          <button data-shop-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:72px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${soldOut?'#cbbca8':(canBuy?'linear-gradient(135deg,#16a085,#2ecc71)':'#d8cbb8')};color:${soldOut?'#6e5d4a':(canBuy?'#fff':'#7d6b56')};">${btnText}</button>
+        </div>`;
+    }).join('');
+    const toastHtml = toastMsg
+      ? `<div style="background:#e8f8f0;border:1.5px solid #2ecc71;color:#145a32;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;font-weight:800;">${toastMsg}</div>`
+      : '';
+    const boostInfo = (boosters.atk10 > 0 || boosters.gold30 > 0)
+      ? `<div style="font-size:11.5px;color:#7a4b2a;background:#fff0d4;border-radius:10px;padding:6px 10px;margin-bottom:10px;font-weight:700;">보유 부스터: ⚔️공격+10% ×${boosters.atk10} · 🪙시작+30 ×${boosters.gold30} (다음 판 시작 시 자동 적용)</div>`
+      : '';
+    openModal('🛒 상점', `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:7px 12px;background:#fff0d4;border-radius:12px;font-weight:800;color:#5b2e13;font-size:13.5px;">
+        <span>보유 유물 골드</span>
+        <span>🪙 ${metaGold.toLocaleString()}</span>
+      </div>
+      ${toastHtml}
+      ${boostInfo}
+      <div>${rows}</div>
+    `);
+    document.querySelectorAll('[data-shop-id]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.shopId;
+        const item = items.find((x) => x.id === id);
+        if (!item || item.left <= 0 || metaGold < item.price) return;
+        metaGold -= item.price;
+        let msg = '';
+        if (id === 'free_gold') {
+          metaGold += 50;
+          daily.counts.free_gold = 1;
+          saveShopDaily(daily);
+          msg = '🎁 일일 무료 선물 +50🪙를 받았어요!';
+        } else if (id === 'ticket_1') {
+          gachaTickets += 1;
+          msg = '🎟️ 뽑기 쿠폰 1장을 구매했어요!';
+        } else if (id === 'ticket_5') {
+          gachaTickets += 5;
+          msg = '🎟️ 뽑기 쿠폰 5장을 할인 구매했어요!';
+        } else if (id === 'xp_book') {
+          playerXp += 300;
+          daily.counts.xp_book = (daily.counts.xp_book || 0) + 1;
+          saveShopDaily(daily);
+          msg = '📘 경험치 비약 사용! +300 EXP 획득!';
+        } else if (id === 'lucky_box') {
+          daily.counts.lucky_box = 1;
+          saveShopDaily(daily);
+          const r = Math.random();
+          if (r < 0.36) {
+            const t = 1 + Math.floor(Math.random() * 3);
+            gachaTickets += t;
+            msg = `🍀 행운 상자 대박! 뽑기 쿠폰 +${t}장!`;
+          } else if (r < 0.70) {
+            const x = 200 + Math.floor(Math.random() * 4) * 100;
+            playerXp += x;
+            msg = `🍀 행운 상자! 경험치 +${x} EXP!`;
+          } else {
+            const g = 150 + Math.floor(Math.random() * 6) * 50;
+            metaGold += g;
+            msg = `🍀 행운 상자! 유물 골드 +${g}🪙!`;
+          }
+        } else if (id === 'boost_atk') {
+          boosters.atk10 += 1;
+          saveShopBoosters(boosters);
+          msg = '⚔️ 공격력 +10% 부스터 구매! 다음 판 시작 시 자동 적용됩니다.';
+        } else if (id === 'boost_gold') {
+          boosters.gold30 += 1;
+          saveShopBoosters(boosters);
+          msg = '🪙 시작 코인 +30 부스터 구매! 다음 판 시작 시 자동 적용됩니다.';
+        }
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        localStorage.setItem('fcd_tickets', String(gachaTickets));
+        localStorage.setItem('fcd_player_xp', String(playerXp));
+        refreshGachaBadge();
+        refreshPlayerLevelBar();
+        refreshShopBadge();
+        playSfx('merge');
+        openShopModal(msg);
+      };
+    });
+  }
+  refreshShopBadge();
   document.getElementById('btnStartGacha').onclick = () => openGachaModal(null);
+  document.getElementById('btnStartShop').onclick = () => openShopModal();
   document.getElementById('btnStartRune').onclick = openRuneModal;
   document.querySelectorAll('.diff-btn').forEach((btn) => {
     btn.onclick = () => {
@@ -2911,6 +3067,11 @@
   refreshAttendBadge();
   refreshWaveRewardBadge();
   const GAME_NOTICES = [
+    {
+      date: '2026.12.22',
+      title: '🛒 상점 오픈!',
+      body: '하단에 상점 버튼이 추가됐어요. 일일 무료 골드(+50🪙), 뽑기 쿠폰 묶음 할인, 경험치 비약, 행운 상자, 다음 판 1회용 전투 부스터를 구매할 수 있어요.'
+    },
     {
       date: '2026.12.22',
       title: '📢 공지사항 메뉴 추가 & 제작자 배지 이동',
