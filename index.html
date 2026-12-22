@@ -815,7 +815,18 @@
   let bestClearedWave = Number(localStorage.getItem('fcd_best_wave') || '0');
   let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
   let runeLevels = JSON.parse(localStorage.getItem('fcd_runes') || '{}');
+  const MAX_ARTIFACT_LV = 10;
   let ownedArtifacts = JSON.parse(localStorage.getItem('fcd_artifacts') || '{}');
+  {
+    let clamped = false;
+    for (const k of Object.keys(ownedArtifacts)) {
+      if (Number(ownedArtifacts[k]) > MAX_ARTIFACT_LV) {
+        ownedArtifacts[k] = MAX_ARTIFACT_LV;
+        clamped = true;
+      }
+    }
+    if (clamped) localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
+  }
 
   const RUNES = [
     { id:'rune_startgold', name:'풍요의 룬', icon:'🪙', stat:'startGold',  val:15, maxLv:10, desc:'시작 코인 +15 / Lv' },
@@ -2700,19 +2711,21 @@
           <table class="stat-table">
             <tr><td>등급</td><td>${a.rarity}</td></tr>
             <tr><td>현재 효과</td><td>${a.desc} (적용: +${curVal})</td></tr>
-            <tr><td>다음 레벨 (Lv.${lv + 1})</td><td>적용 수치 +${nextVal}</td></tr>
-            <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>
+            ${lv >= MAX_ARTIFACT_LV
+              ? `<tr><td>강화 상태</td><td><b>MAX (최대 Lv.${MAX_ARTIFACT_LV})</b></td></tr>`
+              : `<tr><td>다음 레벨 (Lv.${lv + 1})</td><td>적용 수치 +${nextVal}</td></tr>
+                 <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>`}
           </table>
-          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
-            ⬆️ 유물 업그레이드 (${upCost}🪙)
+          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${lv >= MAX_ARTIFACT_LV || metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
+            ${lv >= MAX_ARTIFACT_LV ? '👑 최대 레벨 (Lv.10)' : `⬆️ 유물 업그레이드 (${upCost}🪙)`}
           </button>
           <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackGacha">← 유물 목록으로</button>
         `);
         document.getElementById('btnBackGacha').onclick = () => openGachaModal(null, 'artifact');
         document.getElementById('btnUpgradeArtifact').onclick = () => {
-          if (metaGold < upCost) return;
+          if (lv >= MAX_ARTIFACT_LV || metaGold < upCost) return;
           metaGold -= upCost;
-          ownedArtifacts[a.id] = lv + 1;
+          ownedArtifacts[a.id] = Math.min(MAX_ARTIFACT_LV, lv + 1);
           localStorage.setItem('fcd_meta_gold', String(metaGold));
           trackMetaGoldSpent(upCost);
           localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
@@ -2732,7 +2745,15 @@
       const rar = r < 45 ? '일반' : r < 73 ? '희귀' : r < 86 ? '영웅' : r < 96 ? '전용' : '전설';
       const pool = ARTIFACTS.filter((x) => x.rarity === rar);
       const picked = pool[Math.floor(Math.random() * pool.length)];
-      ownedArtifacts[picked.id] = (ownedArtifacts[picked.id] || 0) + 1;
+      const curLv = Number(ownedArtifacts[picked.id] || 0);
+      if (curLv >= MAX_ARTIFACT_LV) {
+        ownedArtifacts[picked.id] = MAX_ARTIFACT_LV;
+        metaGold += 50;
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        refreshPlayerLevelBar();
+      } else {
+        ownedArtifacts[picked.id] = curLv + 1;
+      }
       localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
       refreshGachaBadge();
       playSfx(rar === '전설' ? 'mythic' : 'merge');
@@ -3275,6 +3296,11 @@
   refreshAttendBadge();
   refreshWaveRewardBadge();
   const GAME_NOTICES = [
+    {
+      date: '2026.12.22',
+      title: '👑 유물 최대 레벨 Lv.10 설정',
+      body: '유물 레벨 상한이 Lv.10으로 조정됐어요. 기존에 Lv.10을 넘긴 유물은 접속 시 자동으로 Lv.10으로 맞춰지며, 최대 레벨 유물 중복 획득 시 유물 골드 +50🪙로 환급됩니다.'
+    },
     {
       date: '2026.12.22',
       title: '💠 신규 재화 "다이아" & 교환소 오픈!',
