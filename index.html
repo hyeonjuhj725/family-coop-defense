@@ -816,12 +816,15 @@
   let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
   let runeLevels = JSON.parse(localStorage.getItem('fcd_runes') || '{}');
   const MAX_ARTIFACT_LV = 10;
+  const getMaxArtifactLv = (a) => (a && a.rarity === '전용' ? 10 : 5);
   let ownedArtifacts = JSON.parse(localStorage.getItem('fcd_artifacts') || '{}');
-  {
+  function clampAllArtifacts() {
     let clamped = false;
     for (const k of Object.keys(ownedArtifacts)) {
-      if (Number(ownedArtifacts[k]) > MAX_ARTIFACT_LV) {
-        ownedArtifacts[k] = MAX_ARTIFACT_LV;
+      const art = (typeof ARTIFACTS !== 'undefined') ? ARTIFACTS.find((x) => x.id === k) : null;
+      const cap = art ? getMaxArtifactLv(art) : 5;
+      if (Number(ownedArtifacts[k]) > cap) {
+        ownedArtifacts[k] = cap;
         clamped = true;
       }
     }
@@ -1096,6 +1099,7 @@
     { id:'art_61', name:'수호신 엄마의 성스러운 홀', icon:'🪄', rarity:'전용', charTarget:'myth_mom', stat:'charAtkPct', val:80, desc:'[전용] 수호신 엄마 공격력 +80%' },
     { id:'art_62', name:'수호신 아빠의 천상의 검', icon:'⚔️', rarity:'전용', charTarget:'myth_dad',  stat:'charAtkPct', val:80, desc:'[전용] 수호신 아빠 공격력 +80%' }
   ];
+  clampAllArtifacts();
 
   function getArtifactBonuses() {
     const b = { atkPct:0, spdPct:0, bossDmgPct:0, startGold:0, autoGoldBonus:0, killGold:0, critChance:0, rangeBonus:0, defShred:0, slowPct:0, charAtk:{}, charSpd:{} };
@@ -2703,6 +2707,7 @@
         const a = ARTIFACTS.find((x) => x.id === el.dataset.aid);
         const lv = a ? (ownedArtifacts[a.id] || 0) : 0;
         if (!a || lv < 1) return;
+        const maxLv = getMaxArtifactLv(a);
         const upCost = 20 * lv;
         const curVal = Math.round(a.val * (1 + (lv - 1) * 0.25));
         const nextVal = Math.round(a.val * (1 + lv * 0.25));
@@ -2711,21 +2716,21 @@
           <table class="stat-table">
             <tr><td>등급</td><td>${a.rarity}</td></tr>
             <tr><td>현재 효과</td><td>${a.desc} (적용: +${curVal})</td></tr>
-            ${lv >= MAX_ARTIFACT_LV
-              ? `<tr><td>강화 상태</td><td><b>MAX (최대 Lv.${MAX_ARTIFACT_LV})</b></td></tr>`
+            ${lv >= maxLv
+              ? `<tr><td>강화 상태</td><td><b>MAX (최대 Lv.${maxLv})</b></td></tr>`
               : `<tr><td>다음 레벨 (Lv.${lv + 1})</td><td>적용 수치 +${nextVal}</td></tr>
                  <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>`}
           </table>
-          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${lv >= MAX_ARTIFACT_LV || metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
-            ${lv >= MAX_ARTIFACT_LV ? '👑 최대 레벨 (Lv.10)' : `⬆️ 유물 업그레이드 (${upCost}🪙)`}
+          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${lv >= maxLv || metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
+            ${lv >= maxLv ? `👑 최대 레벨 (Lv.${maxLv})` : `⬆️ 유물 업그레이드 (${upCost}🪙)`}
           </button>
           <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackGacha">← 유물 목록으로</button>
         `);
         document.getElementById('btnBackGacha').onclick = () => openGachaModal(null, 'artifact');
         document.getElementById('btnUpgradeArtifact').onclick = () => {
-          if (lv >= MAX_ARTIFACT_LV || metaGold < upCost) return;
+          if (lv >= maxLv || metaGold < upCost) return;
           metaGold -= upCost;
-          ownedArtifacts[a.id] = Math.min(MAX_ARTIFACT_LV, lv + 1);
+          ownedArtifacts[a.id] = Math.min(maxLv, lv + 1);
           localStorage.setItem('fcd_meta_gold', String(metaGold));
           trackMetaGoldSpent(upCost);
           localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
@@ -2746,8 +2751,9 @@
       const pool = ARTIFACTS.filter((x) => x.rarity === rar);
       const picked = pool[Math.floor(Math.random() * pool.length)];
       const curLv = Number(ownedArtifacts[picked.id] || 0);
-      if (curLv >= MAX_ARTIFACT_LV) {
-        ownedArtifacts[picked.id] = MAX_ARTIFACT_LV;
+      const pickedMaxLv = getMaxArtifactLv(picked);
+      if (curLv >= pickedMaxLv) {
+        ownedArtifacts[picked.id] = pickedMaxLv;
         metaGold += 50;
         localStorage.setItem('fcd_meta_gold', String(metaGold));
         refreshPlayerLevelBar();
@@ -3298,8 +3304,8 @@
   const GAME_NOTICES = [
     {
       date: '2026.12.22',
-      title: '👑 유물 최대 레벨 Lv.10 설정',
-      body: '유물 레벨 상한이 Lv.10으로 조정됐어요. 기존에 Lv.10을 넘긴 유물은 접속 시 자동으로 Lv.10으로 맞춰지며, 최대 레벨 유물 중복 획득 시 유물 골드 +50🪙로 환급됩니다.'
+      title: '👑 유물 최대 레벨 조정 (전용 Lv.10 / 그 외 Lv.5)',
+      body: '전용 유물은 최대 Lv.10, 일반·희귀·영웅·전설 유물은 최대 Lv.5로 조정됐어요. 초과된 레벨은 접속 시 자동으로 상한에 맞춰지며, 최대 레벨 유물 중복 획득 시 유물 골드 +50🪙로 환급됩니다.'
     },
     {
       date: '2026.12.22',
