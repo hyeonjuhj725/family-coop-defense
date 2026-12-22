@@ -552,8 +552,11 @@
 
     <div class="player-lv-bar" id="playerLvBar">
       <div class="player-lv-top">
-        <span id="playerLvLabel">⭐ Lv.1 · 전체 공격력 +0%</span>
-        <span id="playerGoldLabel" style="color:#5b2e13;font-weight:900;">🪙 0</span>
+        <span id="playerLvLabel">⭐ Lv.1 · 공격+0%</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span id="playerGoldLabel" style="color:#5b2e13;font-weight:900;">🪙 0</span>
+          <span id="playerDiamondLabel" style="color:#0d47a1;font-weight:900;">💠 0</span>
+        </span>
         <span id="playerXpLabel">0 / 2000 EXP</span>
       </div>
       <div class="player-lv-track"><div class="player-lv-fill" id="playerLvFill" style="width:0%"></div></div>
@@ -758,6 +761,7 @@
   let enemyDexUnlocked = new Set(JSON.parse(localStorage.getItem('fcd_enemy_dex') || '[]'));
   let gachaTickets = Number(localStorage.getItem('fcd_tickets') || '0');
   let metaGold = Number(localStorage.getItem('fcd_meta_gold') || '0');
+  let diamonds = Number(localStorage.getItem('fcd_diamonds') || '0');
   let playerXp = Number(localStorage.getItem('fcd_player_xp') || '0');
   let bestClearedWave = Number(localStorage.getItem('fcd_best_wave') || '0');
   let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
@@ -905,10 +909,12 @@
     const info = getPlayerLevelInfo(playerXp);
     const lvEl = document.getElementById('playerLvLabel');
     const goldEl = document.getElementById('playerGoldLabel');
+    const diaEl = document.getElementById('playerDiamondLabel');
     const xpEl = document.getElementById('playerXpLabel');
     const fillEl = document.getElementById('playerLvFill');
     if (lvEl) lvEl.textContent = `⭐ Lv.${info.lv} · 공격+${info.atkBonusPct}%`;
     if (goldEl) goldEl.textContent = `🪙 ${metaGold.toLocaleString()}`;
+    if (diaEl) diaEl.textContent = `💠 ${diamonds.toLocaleString()}`;
     if (xpEl) xpEl.textContent = `${info.cur} / ${info.need} EXP`;
     if (fillEl) fillEl.style.width = `${Math.min(100, Math.round((info.cur / info.need) * 100))}%`;
     const runeBtn = document.getElementById('btnStartRune');
@@ -2116,15 +2122,18 @@
     }
     const ticketGain = isVictory ? dCfg.winTickets : 1;
     const metaGain = game.kills;
+    const diaGain = (isVictory ? 15 : 5) + Math.floor((game.wave || 0) / 10);
     const expGain = isVictory ? 50 * 2 : 50;
     const prevLv = getPlayerLevelInfo(playerXp).lv;
     gachaTickets += ticketGain;
     metaGold += metaGain;
+    diamonds += diaGain;
     playerXp += expGain;
     const nextLvInfo = getPlayerLevelInfo(playerXp);
     const leveledUp = nextLvInfo.lv > prevLv;
     localStorage.setItem('fcd_tickets', String(gachaTickets));
     localStorage.setItem('fcd_meta_gold', String(metaGold));
+    localStorage.setItem('fcd_diamonds', String(diamonds));
     localStorage.setItem('fcd_player_xp', String(playerXp));
     addQuestProgress('play', 1);
     if (isVictory) addQuestProgress('win', 1);
@@ -2146,7 +2155,8 @@
       <div style="background:#fff2d6;border:1.5px solid #ffb947;border-radius:12px;padding:10px;margin:10px 0;text-align:center;font-weight:800;color:#9b4800;line-height:1.6;">
         ⭐ 경험치 +${expGain} EXP${isVictory ? ' (승리 ×2!)' : ''} → Lv.${nextLvInfo.lv}${leveledUp ? ' 🎉 LEVEL UP!' : ''}<br>
         🎟️ 뽑기 쿠폰 +${ticketGain}장 (보유: ${gachaTickets}장)<br>
-        🪙 유물 골드 +${metaGain} (처치 ${game.kills}마리 · 보유: ${metaGold}🪙)
+        🪙 유물 골드 +${metaGain} (처치 ${game.kills}마리 · 보유: ${metaGold}🪙)<br>
+        💠 다이아 +${diaGain} (보유: ${diamonds}💠)
       </div>
       <table class="stat-table">
         <tr><td>도달 웨이브</td><td><b>${game.wave} / ${CONFIG.MAX_WAVES}</b></td></tr>
@@ -2841,15 +2851,66 @@
     const boostInfo = (boosters.atk10 > 0 || boosters.gold30 > 0)
       ? `<div style="font-size:11.5px;color:#7a4b2a;background:#fff0d4;border-radius:10px;padding:6px 10px;margin-bottom:10px;font-weight:700;">보유 부스터: ⚔️공격+10% ×${boosters.atk10} · 🪙시작+30 ×${boosters.gold30} (다음 판 시작 시 자동 적용)</div>`
       : '';
+    const exItems = [
+      { id:'ex_g150', icon:'🪙', name:'골드 150 교환', desc:'다이아로 유물 골드 교환', cost:10, gold:150 },
+      { id:'ex_g500', icon:'💰', name:'골드 500 교환', desc:'+50 골드 보너스!', cost:30, gold:500, tag:'추천' },
+      { id:'ex_g900', icon:'👑', name:'골드 900 교환', desc:'+150 골드 대박 보너스!', cost:50, gold:900, tag:'인기' },
+      { id:'ex_t1',   icon:'🎟️', name:'뽑기 쿠폰 1장', desc:'다이아로 뽑기권 교환', cost:20, tickets:1 }
+    ];
+    const exRows = exItems.map((it) => {
+      const canBuy = diamonds >= it.cost;
+      const tagHtml = it.tag ? `<span style="background:${it.tag==='인기'?'#e67e22':'#2980b9'};color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:5px;">${it.tag}</span>` : '';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef6ff;border:1.5px solid #9ec5f0;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;text-align:left;">
+            <span style="font-size:25px;flex-shrink:0;">${it.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-title);font-size:14.5px;color:#0d3b66;">${it.name}${tagHtml}</div>
+              <div style="font-size:11.5px;color:#3d658c;line-height:1.35;">${it.desc}</div>
+            </div>
+          </div>
+          <button data-dia-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:72px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${canBuy?'linear-gradient(135deg,#1976d2,#42a5f5)':'#c7d5e3'};color:${canBuy?'#fff':'#5d7185'};">💠 ${it.cost}</button>
+        </div>`;
+    }).join('');
     openModal('🛒 상점', `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:7px 12px;background:#fff0d4;border-radius:12px;font-weight:800;color:#5b2e13;font-size:13.5px;">
-        <span>보유 유물 골드</span>
-        <span>🪙 ${metaGold.toLocaleString()}</span>
+        <span>내 재화</span>
+        <span style="display:inline-flex;gap:10px;">
+          <span>🪙 ${metaGold.toLocaleString()}</span>
+          <span style="color:#0d47a1;">💠 ${diamonds.toLocaleString()}</span>
+        </span>
       </div>
       ${toastHtml}
       ${boostInfo}
+      <div style="font-family:var(--font-title);font-size:13.5px;color:#6e4b30;text-align:left;margin:4px 0 6px;">🪙 골드 상점</div>
       <div>${rows}</div>
+      <div style="font-family:var(--font-title);font-size:13.5px;color:#0d47a1;text-align:left;margin:12px 0 6px;">💠 다이아 교환소 <span style="font-family:var(--font-body);font-size:11px;color:#4a6b8a;font-weight:600;">(게임 종료 시 +5~15💠 + 10W당 +1💠)</span></div>
+      <div>${exRows}</div>
     `);
+    document.querySelectorAll('[data-dia-id]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.diaId;
+        const it = exItems.find((x) => x.id === id);
+        if (!it || diamonds < it.cost) return;
+        diamonds -= it.cost;
+        let msg = '';
+        if (it.gold) {
+          metaGold += it.gold;
+          msg = `💠 ${it.cost} → 🪙 ${it.gold} 골드로 교환했어요!`;
+        } else if (it.tickets) {
+          gachaTickets += it.tickets;
+          msg = `💠 ${it.cost} → 🎟️ 뽑기 쿠폰 +${it.tickets}장으로 교환했어요!`;
+        }
+        localStorage.setItem('fcd_diamonds', String(diamonds));
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        localStorage.setItem('fcd_tickets', String(gachaTickets));
+        refreshGachaBadge();
+        refreshPlayerLevelBar();
+        refreshShopBadge();
+        playSfx('merge');
+        openShopModal(msg);
+      };
+    });
     document.querySelectorAll('[data-shop-id]').forEach((btn) => {
       btn.onclick = () => {
         const id = btn.dataset.shopId;
@@ -3067,6 +3128,11 @@
   refreshAttendBadge();
   refreshWaveRewardBadge();
   const GAME_NOTICES = [
+    {
+      date: '2026.12.22',
+      title: '💠 신규 재화 "다이아" & 교환소 오픈!',
+      body: '한 판 끝날 때마다 패배 +5💠, 승리 +15💠 (10웨이브당 +1💠 추가)를 획득할 수 있어요. 상점 안의 다이아 교환소에서 골드나 뽑기 쿠폰으로 교환해 보세요!'
+    },
     {
       date: '2026.12.22',
       title: '🛒 상점 오픈!',
