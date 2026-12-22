@@ -2417,8 +2417,11 @@
         <div id="secretCodeMsg" style="font-size:12px;margin-top:6px;font-weight:700;color:#6e4b30;line-height:1.4;"></div>
         <div id="foundCodesBox"></div>
       </div>
+      <button class="primary-pill-btn" style="background:linear-gradient(135deg,#3498db,#5dade2);margin-bottom:8px;" id="btnContactDev">📩 개발자에게 문의</button>
       <button class="primary-pill-btn" style="background:#7b5b43;" id="btnQuitHome">🏠 시작 화면으로</button>
     `);
+    const contactBtn = document.getElementById('btnContactDev');
+    if (contactBtn) contactBtn.onclick = openContactDevModal;
     const SECRET_REWARDS = {
       '776aa68e6c78ab0c': { gold: 500,  dia: 50,  tickets: 3,  xp: 0 },
       '36e7ac70942292c2': { gold: 1000, dia: 100, tickets: 5,  xp: 0 },
@@ -2492,6 +2495,60 @@
       e.target.classList.toggle('off', !settings.sfx);
     };
     document.getElementById('btnQuitHome').onclick = () => { game.running = false; closeModal(); showScreen('startScreen'); };
+  }
+
+  const DEVELOPER_EMAIL = ''; // 이메일 주소 확정 시 여기에 입력하면 메일 앱으로 바로 연결됩니다
+  function openContactDevModal() {
+    const mailNote = DEVELOPER_EMAIL
+      ? `<div style="font-size:12px;color:#3d658c;margin-bottom:10px;">문의 내용을 적고 보내기를 누르면 메일 앱이 열립니다.</div>`
+      : `<div style="font-size:12px;color:#7a4b2a;background:#fff0d4;border-radius:10px;padding:7px 10px;margin-bottom:10px;line-height:1.4;">현재 개발자 이메일을 연결 준비 중이에요. 작성하신 내용은 복사해 둘 수 있게 바로 정리해 드립니다!</div>`;
+    openModal('📩 개발자에게 문의', `
+      ${mailNote}
+      <div style="text-align:left;margin-bottom:8px;">
+        <label style="font-size:12px;font-weight:800;color:#5b3d25;display:block;margin-bottom:4px;">문의 종류</label>
+        <select id="devContactType" class="input-box" style="margin:0;padding:8px 10px;font-size:13.5px;">
+          <option value="버그 신고">🐞 버그 신고</option>
+          <option value="아이디어 제안">💡 아이디어 제안</option>
+          <option value="밸런스 의견">⚖️ 밸런스 의견</option>
+          <option value="기타 문의">💬 기타 문의</option>
+        </select>
+      </div>
+      <div style="text-align:left;margin-bottom:8px;">
+        <label style="font-size:12px;font-weight:800;color:#5b3d25;display:block;margin-bottom:4px;">제목</label>
+        <input id="devContactTitle" class="input-box" placeholder="예: 상점 버튼이 안 눌려요" style="margin:0;padding:9px 10px;font-size:13.5px;" maxlength="60">
+      </div>
+      <div style="text-align:left;margin-bottom:10px;">
+        <label style="font-size:12px;font-weight:800;color:#5b3d25;display:block;margin-bottom:4px;">내용</label>
+        <textarea id="devContactBody" class="input-box" placeholder="문의하실 내용을 편하게 적어 주세요!" style="margin:0;padding:9px 10px;font-size:13.5px;min-height:90px;resize:vertical;font-family:var(--font-body);" maxlength="1000"></textarea>
+      </div>
+      <div id="devContactMsg" style="font-size:12px;font-weight:700;margin-bottom:8px;min-height:16px;"></div>
+      <div id="devContactPreview" style="display:none;text-align:left;background:#fff6e5;border:1.5px dashed #d9bc92;border-radius:12px;padding:10px;margin-bottom:10px;font-size:12.5px;color:#4b2c1d;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></div>
+      <button class="primary-pill-btn" style="background:linear-gradient(135deg,#3498db,#5dade2);" id="btnSendDevContact">${DEVELOPER_EMAIL ? '📧 메일 작성 링크 만들기' : '📋 문의 내용 정리하기'}</button>
+      <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackFromContact">← 설정으로 돌아가기</button>
+    `);
+    document.getElementById('btnBackFromContact').onclick = openSettingsModal;
+    document.getElementById('btnSendDevContact').onclick = () => {
+      const type = document.getElementById('devContactType').value;
+      const title = document.getElementById('devContactTitle').value.trim();
+      const body = document.getElementById('devContactBody').value.trim();
+      const msgEl = document.getElementById('devContactMsg');
+      const prevEl = document.getElementById('devContactPreview');
+      if (!title || !body) {
+        msgEl.style.color = '#c0392b';
+        msgEl.textContent = '제목과 내용을 모두 입력해 주세요!';
+        return;
+      }
+      const subject = `[가족협동디펜스 문의 · ${type}] ${title}`;
+      const fullText = `${subject}\n\n${body}`;
+      if (prevEl) {
+        prevEl.style.display = 'block';
+        prevEl.textContent = fullText;
+      }
+      msgEl.style.color = '#1e7e34';
+      msgEl.textContent = DEVELOPER_EMAIL
+        ? `아래 내용을 길게 눌러 복사하거나 ${DEVELOPER_EMAIL} 로 보내 주세요!`
+        : '문의 내용이 아래에 정리됐어요! 개발자 이메일 연결 후 바로 보낼 수 있게 준비해 둘게요.';
+    };
   }
 
   function openCoopModal() {
