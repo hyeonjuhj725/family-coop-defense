@@ -769,7 +769,12 @@
     gold_10k:   'OFotMks0TS1YN1E5LURDRg==',
     pull_50:    'NVQtOFI2Vy0yUDlLLTNWN0g=',
     hard_win:   'N1EtM0Y5Qi02RDJKLThONFg=',
-    dark_win:   'UDVaLThXMlYtN1QzUi05SzZN'
+    dark_win:   'UDVaLThXMlYtN1QzUi05SzZN',
+    gacha_100:  '=MzQtkTT1QUL3skMO1CNXhDU',
+    gold_30k:   '=QDTtITW4IUL2Y1MU1SOSVTU',
+    lv_10:      '=YzStkDS0cUL4gVNN1iMKdjW',
+    dex_20:     '=gzUtIDU3YVL04UOD1iNGNzV',
+    art_40:     'SVDWtgTU20UL3QkMZ1CNMlDV'
   };
   const decodeSecret = (enc) => atob(enc).split('').reverse().join('');
   function getFoundCodesMap() {
@@ -805,12 +810,22 @@
     const next = prev + amount;
     localStorage.setItem('fcd_spent_gold', String(next));
     if (next >= 10000) unlockHiddenCode('gold_10k', true);
+    if (next >= 30000) unlockHiddenCode('gold_30k', true);
   }
   function trackGachaPull() {
     const prev = Number(localStorage.getItem('fcd_total_pulls') || '0');
     const next = prev + 1;
     localStorage.setItem('fcd_total_pulls', String(next));
     if (next >= 50) unlockHiddenCode('pull_50', true);
+    if (next >= 100) unlockHiddenCode('gacha_100', true);
+  }
+  function checkHiddenMilestones() {
+    try {
+      const pInfo = getPlayerLevelInfo(playerXp);
+      if (pInfo && pInfo.lv >= 10) unlockHiddenCode('lv_10', true);
+      if (typeof dexUnlocked !== 'undefined' && dexUnlocked && dexUnlocked.size >= 20) unlockHiddenCode('dex_20', true);
+      if (typeof ownedArtifacts !== 'undefined' && ownedArtifacts && Object.keys(ownedArtifacts).length >= 40) unlockHiddenCode('art_40', true);
+    } catch {}
   }
   let bestClearedWave = Number(localStorage.getItem('fcd_best_wave') || '0');
   let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
@@ -971,6 +986,7 @@
   }
 
   function refreshPlayerLevelBar() {
+    checkHiddenMilestones();
     const info = getPlayerLevelInfo(playerXp);
     const lvEl = document.getElementById('playerLvLabel');
     const goldEl = document.getElementById('playerGoldLabel');
@@ -1478,6 +1494,7 @@
     if (!dexUnlocked.has(charId)) {
       dexUnlocked.add(charId);
       localStorage.setItem('fcd_dex', JSON.stringify([...dexUnlocked]));
+      checkHiddenMilestones();
     }
     const order = ['성장','일반','희귀','영웅','전설','신화','노인'];
     const r = CHARACTERS[charId].rarity;
@@ -2427,7 +2444,12 @@
       '36e7ac70942292c2': { gold: 1000, dia: 100, tickets: 5,  xp: 0 },
       'db27225cac2427ba': { gold: 1500, dia: 150, tickets: 10, xp: 0 },
       '942b9ac843bbc650': { gold: 2000, dia: 200, tickets: 0,  xp: 1000 },
-      'b3bd4103acadb379': { gold: 3000, dia: 300, tickets: 15, xp: 0 }
+      'b3bd4103acadb379': { gold: 3000, dia: 300, tickets: 15, xp: 0 },
+      '9f0ade1c93f8ec76': { gold: 1200, dia: 120, tickets: 5,  xp: 0 },
+      'b814e0fdcaf85a15': { gold: 1800, dia: 180, tickets: 8,  xp: 0 },
+      'b1bd60fc6f8d3ac8': { gold: 2200, dia: 220, tickets: 0,  xp: 1500 },
+      '5517e456a1d9e44a': { gold: 2500, dia: 250, tickets: 12, xp: 0 },
+      '7fb98b4e401a556a': { gold: 5000, dia: 500, tickets: 20, xp: 0 }
     };
     const hashSecretCode = (raw) => {
       const s = 'FCD_SECRET_v1:' + String(raw || '').trim().toUpperCase();
