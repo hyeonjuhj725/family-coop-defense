@@ -818,6 +818,7 @@
   const MAX_ARTIFACT_LV = 10;
   const getMaxArtifactLv = (a) => (a && a.rarity === '전용' ? 10 : 5);
   let ownedArtifacts = JSON.parse(localStorage.getItem('fcd_artifacts') || '{}');
+  let ownedArtifactShards = JSON.parse(localStorage.getItem('fcd_artifact_shards') || '{}');
   function clampAllArtifacts() {
     let clamped = false;
     for (const k of Object.keys(ownedArtifacts)) {
@@ -2668,18 +2669,24 @@
     const pullHtml = lastPulled
       ? `<div class="artifact-pull-card">
           <div style="font-size:34px;">${lastPulled.icon}</div>
-          <div style="font-family:'Jua',sans-serif;font-size:17px;color:#5b2e00;">${lastPulled.name} <span style="font-size:12px;color:#b85314;">(${lastPulled.rarity} · Lv.${ownedArtifacts[lastPulled.id]})</span></div>
+          <div style="font-family:'Jua',sans-serif;font-size:17px;color:#5b2e00;">${lastPulled.name} <span style="font-size:12px;color:#b85314;">(${lastPulled.rarity} · Lv.${ownedArtifacts[lastPulled.id]}/${getMaxArtifactLv(lastPulled)})</span></div>
           <div style="font-size:13px;font-weight:700;color:#8a4b0f;margin-top:2px;">${lastPulled.desc}</div>
+          <div style="font-size:11.5px;font-weight:800;color:#6e4b30;margin-top:3px;">보유 중복 조각: ${ownedArtifactShards[lastPulled.id] || 0}개</div>
         </div>`
       : '';
     const cards = ARTIFACTS.map((a) => {
       const lv = ownedArtifacts[a.id] || 0;
+      const maxLv = getMaxArtifactLv(a);
+      const shards = ownedArtifactShards[a.id] || 0;
       const upCost = 20 * lv;
       const effVal = lv ? Math.round(a.val * (1 + (lv - 1) * 0.25)) : a.val;
+      const subText = lv
+        ? (lv >= maxLv ? `Lv.${lv}/${maxLv} MAX (+${effVal})` : `Lv.${lv}/${maxLv} · 조각 ${shards}개 · ${upCost}🪙`)
+        : a.rarity;
       return `<div class="dex-item ${lv ? '' : 'locked'}" data-aid="${a.id}" style="${lv ? 'cursor:pointer;' : ''}">
         <div style="font-size:26px;line-height:1.2;">${a.icon}</div>
         <div class="dex-name">${lv ? a.name : '???'}</div>
-        <div class="dex-rar">${lv ? `Lv.${lv} (+${effVal}) · ⬆️${upCost}🪙` : a.rarity}</div>
+        <div class="dex-rar">${subText}</div>
       </div>`;
     }).join('');
 
@@ -2689,7 +2696,7 @@
       <div style="background:#fff7e6;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.55;margin-bottom:10px;color:#5b432b;">
         <b>🎟️ 쿠폰:</b> ${gachaTickets}장 · <b>🪙 유물 골드:</b> ${metaGold}골드<br>
         <b>적용 버프:</b> 공격+${b.atkPct}% · 공속+${b.spdPct}% · 보스피해+${b.bossDmgPct}% · 시작골드+${b.startGold} · 치명타+${b.critChance}%<br>
-        <span style="color:#b85314;">💡 보유한 유물을 누르면 골드로 업그레이드할 수 있어요!</span>
+        <span style="color:#b85314;">💡 중복 유물 뽑기 조각(1개) + 골드로 업그레이드할 수 있어요!</span>
       </div>
       <button class="primary-pill-btn" id="btnPullArtifact" ${gachaTickets < 1 ? 'disabled style="opacity:0.5;margin-bottom:8px;"' : 'style="margin-bottom:8px;"'}>
         ✨ 쿠폰 1장 써서 유물 뽑기! (${gachaTickets}장)
@@ -2708,10 +2715,12 @@
         const lv = a ? (ownedArtifacts[a.id] || 0) : 0;
         if (!a || lv < 1) return;
         const maxLv = getMaxArtifactLv(a);
+        const shards = ownedArtifactShards[a.id] || 0;
         const upCost = 20 * lv;
         const curVal = Math.round(a.val * (1 + (lv - 1) * 0.25));
         const nextVal = Math.round(a.val * (1 + lv * 0.25));
-        openModal(`${a.icon} ${a.name} (Lv.${lv})`, `
+        const canUpgrade = lv < maxLv && shards >= 1 && metaGold >= upCost;
+        openModal(`${a.icon} ${a.name} (Lv.${lv}/${maxLv})`, `
           <div style="text-align:center;font-size:48px;margin:6px 0;">${a.icon}</div>
           <table class="stat-table">
             <tr><td>등급</td><td>${a.rarity}</td></tr>
@@ -2719,19 +2728,22 @@
             ${lv >= maxLv
               ? `<tr><td>강화 상태</td><td><b>MAX (최대 Lv.${maxLv})</b></td></tr>`
               : `<tr><td>다음 레벨 (Lv.${lv + 1})</td><td>적용 수치 +${nextVal}</td></tr>
+                 <tr><td>필요 중복 조각</td><td>🧩 ${shards} / 1개</td></tr>
                  <tr><td>업그레이드 비용</td><td>🪙 ${upCost} (보유: ${metaGold}🪙)</td></tr>`}
           </table>
-          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${lv >= maxLv || metaGold < upCost ? 'disabled style="opacity:0.5;"' : ''}>
-            ${lv >= maxLv ? `👑 최대 레벨 (Lv.${maxLv})` : `⬆️ 유물 업그레이드 (${upCost}🪙)`}
+          <button class="primary-pill-btn" id="btnUpgradeArtifact" ${canUpgrade ? '' : 'disabled style="opacity:0.5;"'}>
+            ${lv >= maxLv ? `👑 최대 레벨 (Lv.${maxLv})` : (shards < 1 ? '🧩 중복 조각 필요 (뽑기로 획득)' : `⬆️ 유물 업그레이드 (조각 1 + ${upCost}🪙)`)}
           </button>
           <button class="menu-btn soft" style="margin-top:8px;width:100%;" id="btnBackGacha">← 유물 목록으로</button>
         `);
         document.getElementById('btnBackGacha').onclick = () => openGachaModal(null, 'artifact');
         document.getElementById('btnUpgradeArtifact').onclick = () => {
-          if (lv >= maxLv || metaGold < upCost) return;
+          if (lv >= maxLv || shards < 1 || metaGold < upCost) return;
           metaGold -= upCost;
+          ownedArtifactShards[a.id] = shards - 1;
           ownedArtifacts[a.id] = Math.min(maxLv, lv + 1);
           localStorage.setItem('fcd_meta_gold', String(metaGold));
+          localStorage.setItem('fcd_artifact_shards', JSON.stringify(ownedArtifactShards));
           trackMetaGoldSpent(upCost);
           localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
           refreshPlayerLevelBar();
@@ -2751,16 +2763,13 @@
       const pool = ARTIFACTS.filter((x) => x.rarity === rar);
       const picked = pool[Math.floor(Math.random() * pool.length)];
       const curLv = Number(ownedArtifacts[picked.id] || 0);
-      const pickedMaxLv = getMaxArtifactLv(picked);
-      if (curLv >= pickedMaxLv) {
-        ownedArtifacts[picked.id] = pickedMaxLv;
-        metaGold += 50;
-        localStorage.setItem('fcd_meta_gold', String(metaGold));
-        refreshPlayerLevelBar();
+      if (curLv === 0) {
+        ownedArtifacts[picked.id] = 1;
+        localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
       } else {
-        ownedArtifacts[picked.id] = curLv + 1;
+        ownedArtifactShards[picked.id] = (ownedArtifactShards[picked.id] || 0) + 1;
+        localStorage.setItem('fcd_artifact_shards', JSON.stringify(ownedArtifactShards));
       }
-      localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
       refreshGachaBadge();
       playSfx(rar === '전설' ? 'mythic' : 'merge');
       openGachaModal(picked);
@@ -3304,8 +3313,8 @@
   const GAME_NOTICES = [
     {
       date: '2026.12.22',
-      title: '👑 유물 최대 레벨 조정 (전용 Lv.10 / 그 외 Lv.5)',
-      body: '전용 유물은 최대 Lv.10, 일반·희귀·영웅·전설 유물은 최대 Lv.5로 조정됐어요. 초과된 레벨은 접속 시 자동으로 상한에 맞춰지며, 최대 레벨 유물 중복 획득 시 유물 골드 +50🪙로 환급됩니다.'
+      title: '👑 유물 최대 레벨 조정 & 중복 조각 강화',
+      body: '전용 유물은 최대 Lv.10, 일반·희귀·영웅·전설 유물은 최대 Lv.5로 조정됐어요. 뽑기에서 중복 유물이 나오면 조각(+1)이 쌓이며, 조각 1개와 골드로 업그레이드할 수 있습니다. (50골드 환급 삭제)'
     },
     {
       date: '2026.12.22',
