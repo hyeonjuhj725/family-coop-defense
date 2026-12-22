@@ -3090,6 +3090,28 @@
           <button data-artshop-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:72px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${soldOut?'#cfc4d9':(canBuy?'linear-gradient(135deg,#8e44ad,#b46cff)':'#d7cde0')};color:${soldOut?'#6d5e7a':(canBuy?'#fff':'#796985')};">${btnText}</button>
         </div>`;
     }).join('');
+    const charShopItems = [
+      { id:'char_shard_g', icon:'🧩', name:'랜덤 캐릭터 조각 상자', desc:'보유 캐릭터 조각 +1개 (일 3회)', currency:'gold', price:250, left: Math.max(0, 3 - (c.char_shard_g || 0)), tag:'조각' },
+      { id:'char_new_d',   icon:'🎁', name:'미보유 캐릭터 상자', desc:'없는 캐릭터 즉시 획득! (다 모았으면 조각 +2, 일 1회)', currency:'dia', price:40, left: Math.max(0, 1 - (c.char_new_d || 0)), tag:'추천' },
+      { id:'char_high_d',  icon:'🌟', name:'고급 캐릭터 조각 상자', desc:'영웅·전설·신화 조각 +1개 (미보유면 획득, 일 1회)', currency:'dia', price:50, left: Math.max(0, 1 - (c.char_high_d || 0)), tag:'고급' }
+    ];
+    const charShopRows = charShopItems.map((it) => {
+      const soldOut = it.left <= 0;
+      const canBuy = !soldOut && (it.currency === 'gold' ? metaGold >= it.price : diamonds >= it.price);
+      const btnText = soldOut ? '완료' : (it.currency === 'gold' ? `🪙 ${it.price}` : `💠 ${it.price}`);
+      const tagHtml = it.tag ? `<span style="background:${it.tag==='고급'?'#e74c3c':it.tag==='추천'?'#e67e22':'#27ae60'};color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:5px;">${it.tag}</span>` : '';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff2ea;border:1.5px solid #f0b999;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;text-align:left;">
+            <span style="font-size:25px;flex-shrink:0;">${it.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-title);font-size:14.5px;color:#7a2e0e;">${it.name}${tagHtml}</div>
+              <div style="font-size:11.5px;color:#8c4b2e;line-height:1.35;">${it.desc}</div>
+            </div>
+          </div>
+          <button data-charshop-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:72px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${soldOut?'#d9c7bc':(canBuy?'linear-gradient(135deg,#e67e22,#ff7b54)':'#e0d0c6')};color:${soldOut?'#786357':(canBuy?'#fff':'#877063')};">${btnText}</button>
+        </div>`;
+    }).join('');
     openModal('🛒 상점', `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:7px 12px;background:#fff0d4;border-radius:12px;font-weight:800;color:#5b2e13;font-size:13.5px;">
         <span>내 재화</span>
@@ -3104,9 +3126,70 @@
       <div>${rows}</div>
       <div style="font-family:var(--font-title);font-size:13.5px;color:#5b2a82;text-align:left;margin:12px 0 6px;">🧩 유물 · 조각 상점</div>
       <div>${artShopRows}</div>
+      <div style="font-family:var(--font-title);font-size:13.5px;color:#b24715;text-align:left;margin:12px 0 6px;">👨‍👩‍👧 캐릭터 · 조각 상점</div>
+      <div>${charShopRows}</div>
       <div style="font-family:var(--font-title);font-size:13.5px;color:#0d47a1;text-align:left;margin:12px 0 6px;">💠 다이아 교환소 <span style="font-family:var(--font-body);font-size:11px;color:#4a6b8a;font-weight:600;">(게임 종료 시 +5~15💠 + 10W당 +1💠)</span></div>
       <div>${exRows}</div>
     `);
+    document.querySelectorAll('[data-charshop-id]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.charshopId;
+        const it = charShopItems.find((x) => x.id === id);
+        if (!it || it.left <= 0) return;
+        if (it.currency === 'gold' && metaGold < it.price) return;
+        if (it.currency === 'dia' && diamonds < it.price) return;
+        if (it.currency === 'gold') { metaGold -= it.price; trackMetaGoldSpent(it.price); }
+        else { diamonds -= it.price; }
+        daily.counts[id] = (daily.counts[id] || 0) + 1;
+        saveShopDaily(daily);
+        const allChars = Object.values(CHARACTERS);
+        let msg = '';
+        if (id === 'char_shard_g') {
+          const owned = allChars.filter((ch) => (charLevels[ch.id] || 0) > 0);
+          const pool = owned.length ? owned : allChars;
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          if ((charLevels[picked.id] || 0) === 0) {
+            charLevels[picked.id] = 1;
+            unlockDex(picked.id);
+            msg = `🧩 ${picked.name} 캐릭터를 새로 획득했어요!`;
+          } else {
+            charShards[picked.id] = (charShards[picked.id] || 0) + 1;
+            msg = `🧩 ${picked.name} 조각 +1개 획득! (보유 ${charShards[picked.id]}개)`;
+          }
+        } else if (id === 'char_new_d') {
+          const missing = allChars.filter((ch) => !(charLevels[ch.id] || 0));
+          if (missing.length) {
+            const picked = missing[Math.floor(Math.random() * missing.length)];
+            charLevels[picked.id] = 1;
+            unlockDex(picked.id);
+            msg = `🎁 미보유 캐릭터 획득! ${picked.name} (${picked.rarity})`;
+          } else {
+            const picked = allChars[Math.floor(Math.random() * allChars.length)];
+            charShards[picked.id] = (charShards[picked.id] || 0) + 2;
+            msg = `🎁 모든 캐릭터 보유 중! ${picked.name} 조각 +2개 지급!`;
+          }
+        } else if (id === 'char_high_d') {
+          const high = allChars.filter((ch) => ch.rarity === '영웅' || ch.rarity === '전설' || ch.rarity === '신화');
+          const picked = high[Math.floor(Math.random() * high.length)];
+          if ((charLevels[picked.id] || 0) === 0) {
+            charLevels[picked.id] = 1;
+            unlockDex(picked.id);
+            msg = `🌟 고급 캐릭터 획득! ${picked.name} (${picked.rarity})`;
+          } else {
+            charShards[picked.id] = (charShards[picked.id] || 0) + 1;
+            msg = `🌟 ${picked.name} (${picked.rarity}) 조각 +1개 획득! (보유 ${charShards[picked.id]}개)`;
+          }
+        }
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        localStorage.setItem('fcd_diamonds', String(diamonds));
+        localStorage.setItem('fcd_char_levels', JSON.stringify(charLevels));
+        localStorage.setItem('fcd_char_shards', JSON.stringify(charShards));
+        refreshPlayerLevelBar();
+        refreshShopBadge();
+        playSfx('mythic');
+        openShopModal(msg);
+      };
+    });
     document.querySelectorAll('[data-artshop-id]').forEach((btn) => {
       btn.onclick = () => {
         const id = btn.dataset.artshopId;
