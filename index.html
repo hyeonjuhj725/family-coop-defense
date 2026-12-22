@@ -2811,12 +2811,12 @@
     const c = daily.counts || {};
     const items = [
       { id:'free_gold', icon:'🎁', name:'일일 무료 골드', desc:'하루 1회 +50🪙 선물', price:0, left: Math.max(0, 1 - (c.free_gold || 0)), tag:'무료' },
-      { id:'ticket_1',  icon:'🎟️', name:'뽑기 쿠폰 1장', desc:'유물·캐릭터 뽑기권', price:150, left:999 },
-      { id:'ticket_5',  icon:'🎟️', name:'뽑기 쿠폰 5장 묶음', desc:'100골드 할인! (개당 130🪙)', price:650, left:999, tag:'인기' },
-      { id:'xp_book',   icon:'📘', name:'경험치 비약', desc:'플레이어 경험치 +300 EXP (일 2회)', price:200, left: Math.max(0, 2 - (c.xp_book || 0)) },
-      { id:'lucky_box', icon:'🍀', name:'오늘의 행운 상자', desc:'쿠폰 1~3장 / +200~500 EXP / +150~400🪙 랜덤 (일 1회)', price:300, left: Math.max(0, 1 - (c.lucky_box || 0)), tag:'랜덤' },
-      { id:'boost_atk', icon:'⚔️', name:'공격력 +10% 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.atk10}개`, price:120, left:999 },
-      { id:'boost_gold',icon:'🪙', name:'시작 코인 +30 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.gold30}개`, price:100, left:999 }
+      { id:'ticket_1',  icon:'🎟️', name:'뽑기 쿠폰 1장', desc:'유물·캐릭터 뽑기권', price:250, left:999 },
+      { id:'ticket_5',  icon:'🎟️', name:'뽑기 쿠폰 5장 묶음', desc:'150골드 할인! (개당 220🪙)', price:1100, left:999, tag:'인기' },
+      { id:'xp_book',   icon:'📘', name:'경험치 비약', desc:'플레이어 경험치 +300 EXP (일 2회)', price:350, left: Math.max(0, 2 - (c.xp_book || 0)) },
+      { id:'lucky_box', icon:'🍀', name:'오늘의 행운 상자', desc:'쿠폰 1~3장 / +200~500 EXP / +150~400🪙 랜덤 (일 1회)', price:500, left: Math.max(0, 1 - (c.lucky_box || 0)), tag:'랜덤' },
+      { id:'boost_atk', icon:'⚔️', name:'공격력 +10% 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.atk10}개`, price:200, left:999 },
+      { id:'boost_gold',icon:'🪙', name:'시작 코인 +30 부스터', desc:`다음 판 1회 적용 · 보유 ${boosters.gold30}개`, price:180, left:999 }
     ];
     const rows = items.map((it) => {
       const soldOut = it.left <= 0;
