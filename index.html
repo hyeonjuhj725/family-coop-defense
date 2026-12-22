@@ -2202,13 +2202,23 @@
           </div>`;
       }
     }
-    const title = isVictory ? '🎉 승리! 평화로운(?) 일상 엔딩!' : '😢 아쉽지만 패배...';
+    const endingSet = selectedDifficulty === 'dark'
+      ? { gif: 'assets/ending-dark.gif', mp3: 'assets/ending-dark.mp3',
+          title: '🎉 승리! 수호신 엄마 각성 엔딩!',
+          text: `어둠을 정화하고 수호신 엄마로 각성한 평화로운 날…<br>몰래 숨긴 아빠의 게임기와 비상금 영수증이 들통나 엄마 눈이 다시 보라색으로 번쩍! 😈🎮` }
+      : selectedDifficulty === 'hard'
+      ? { gif: 'assets/ending-hard.gif', mp3: 'assets/ending-hard.mp3',
+          title: '🎉 승리! 행복한 치킨 파티 엔딩!',
+          text: `산더미 집안일을 겨우 끝내고 온 가족이 소파에 기절했어요…<br>그 순간 울린 치킨 배달 벨에 눈 번쩍! 행복한 치킨 파티 엔딩! 🍗✨` }
+      : { gif: 'assets/ending.gif', mp3: 'assets/ending.mp3',
+          title: '🎉 승리! 평화로운(?) 일상 엔딩!',
+          text: `흑화된 엄마가 괴성을 지르며 일반 엄마로 돌아왔어요!<br>평화로운 집 안으로 들어가 보니... 맴매를 들고 아이를 혼내고 있는 일상 엔딩! 😅💐` };
+    const title = isVictory ? endingSet.title : '😢 아쉽지만 패배...';
     const storyHtml = isVictory
-      ? `<img src="assets/ending.gif" alt="승리 엔딩 애니메이션" style="width:100%;max-height:310px;object-fit:contain;border-radius:16px;background:#000;display:block;margin:0 auto 8px;">
-         <audio src="assets/ending.mp3" autoplay controls style="width:100%;margin-bottom:8px;"></audio>
+      ? `<img src="${endingSet.gif}" alt="승리 엔딩 애니메이션" style="width:100%;max-height:310px;object-fit:contain;border-radius:16px;background:#000;display:block;margin:0 auto 8px;">
+         <audio src="${endingSet.mp3}" autoplay controls style="width:100%;margin-bottom:8px;"></audio>
          <p style="font-size:13.5px;line-height:1.5;background:#fff4e2;padding:10px 12px;border-radius:14px;">
-          흑화된 엄마가 괴성을 지르며 일반 엄마로 돌아왔어요!<br>
-          평화로운 집 안으로 들어가 보니... 맴매를 들고 아이를 혼내고 있는 일상 엔딩! 😅💐
+          ${endingSet.text}
          </p>`
       : `<p style="font-size:14px;line-height:1.5;">${defeatReason || '몬스터가 100마리 이상 쌓여 마을이 어질러졌어요! 다시 도전해 보세요.'}</p>`;
 
