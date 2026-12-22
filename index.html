@@ -763,6 +763,55 @@
   let metaGold = Number(localStorage.getItem('fcd_meta_gold') || '0');
   let diamonds = Number(localStorage.getItem('fcd_diamonds') || '0');
   let playerXp = Number(localStorage.getItem('fcd_player_xp') || '0');
+  // Hidden secret code unlock tracker (conditions never shown in UI)
+  const SECRET_UNLOCK_POOL = {
+    normal_win: 'TlVKTlVZSEVFTA==',
+    gold_10k:   'OFotMks0TS1YN1E5LURDRg==',
+    pull_50:    'NVQtOFI2Vy0yUDlLLTNWN0g=',
+    hard_win:   'N1EtM0Y5Qi02RDJKLThONFg=',
+    dark_win:   'UDVaLThXMlYtN1QzUi05SzZN'
+  };
+  const decodeSecret = (enc) => atob(enc).split('').reverse().join('');
+  function getFoundCodesMap() {
+    try { return JSON.parse(localStorage.getItem('fcd_found_codes') || '{}'); } catch { return {}; }
+  }
+  function unlockHiddenCode(key, showPopup = true) {
+    const enc = SECRET_UNLOCK_POOL[key];
+    if (!enc) return null;
+    const found = getFoundCodesMap();
+    const code = decodeSecret(enc);
+    if (found[key]) return { code, isNew: false };
+    found[key] = code;
+    localStorage.setItem('fcd_found_codes', JSON.stringify(found));
+    if (showPopup) {
+      setTimeout(() => {
+        openModal('🎉 비밀 코드 발견!', `
+          <div style="text-align:center;padding:8px 4px;">
+            <div style="font-size:42px;margin-bottom:6px;">🤫✨</div>
+            <p style="font-size:14px;color:#5b3d25;line-height:1.5;margin:0 0 12px;">
+              숨겨진 비밀 코드를 찾아냈어요!<br><b>설정(⚙️) → 비밀 코드 입력</b>에 입력해 보세요!
+            </p>
+            <div style="font-family:monospace;font-size:20px;font-weight:900;letter-spacing:1.2px;color:#b85314;background:#fff0d4;border:2px dashed #e0a85b;border-radius:14px;padding:12px 10px;user-select:text;">${code}</div>
+            <p style="font-size:11.5px;color:#8c6a4a;margin:10px 0 0;">(이 코드는 설정(⚙️) 창에서도 다시 확인할 수 있어요)</p>
+          </div>
+        `);
+      }, 220);
+    }
+    return { code, isNew: true };
+  }
+  function trackMetaGoldSpent(amount) {
+    if (!amount || amount <= 0) return;
+    const prev = Number(localStorage.getItem('fcd_spent_gold') || '0');
+    const next = prev + amount;
+    localStorage.setItem('fcd_spent_gold', String(next));
+    if (next >= 10000) unlockHiddenCode('gold_10k', true);
+  }
+  function trackGachaPull() {
+    const prev = Number(localStorage.getItem('fcd_total_pulls') || '0');
+    const next = prev + 1;
+    localStorage.setItem('fcd_total_pulls', String(next));
+    if (next >= 50) unlockHiddenCode('pull_50', true);
+  }
   let bestClearedWave = Number(localStorage.getItem('fcd_best_wave') || '0');
   let waveClaimed = new Set(JSON.parse(localStorage.getItem('fcd_wave_claimed') || '[]'));
   let runeLevels = JSON.parse(localStorage.getItem('fcd_runes') || '{}');
@@ -2140,6 +2189,19 @@
     refreshGachaBadge();
     refreshPlayerLevelBar();
     refreshQuestBadge();
+    let victorySecretHtml = '';
+    if (isVictory) {
+      const key = selectedDifficulty === 'dark' ? 'dark_win' : (selectedDifficulty === 'hard' ? 'hard_win' : 'normal_win');
+      const resCode = unlockHiddenCode(key, false);
+      if (resCode && resCode.code) {
+        victorySecretHtml = `
+          <div style="background:linear-gradient(135deg,#fff5d6,#ffe2a8);border:2px dashed #e09f3e;border-radius:14px;padding:10px;margin:10px 0;text-align:center;">
+            <div style="font-size:12.5px;font-weight:800;color:#8a4f00;margin-bottom:4px;">🤫 ${resCode.isNew ? '새 비밀 코드 발견!' : '발견한 비밀 코드'}</div>
+            <div style="font-family:monospace;font-size:17px;font-weight:900;letter-spacing:1px;color:#5b2e00;user-select:text;">${resCode.code}</div>
+            <div style="font-size:11px;color:#7a4b2a;margin-top:3px;">설정(⚙️) → 비밀 코드 입력에서 보상 받기!</div>
+          </div>`;
+      }
+    }
     const title = isVictory ? '🎉 승리! 평화로운(?) 일상 엔딩!' : '😢 아쉽지만 패배...';
     const storyHtml = isVictory
       ? `<img src="assets/ending.gif" alt="승리 엔딩 애니메이션" style="width:100%;max-height:310px;object-fit:contain;border-radius:16px;background:#000;display:block;margin:0 auto 8px;">
@@ -2152,6 +2214,7 @@
 
     openModal(title, `
       ${storyHtml}
+      ${victorySecretHtml}
       <div style="background:#fff2d6;border:1.5px solid #ffb947;border-radius:12px;padding:10px;margin:10px 0;text-align:center;font-weight:800;color:#9b4800;line-height:1.6;">
         ⭐ 경험치 +${expGain} EXP${isVictory ? ' (승리 ×2!)' : ''} → Lv.${nextLvInfo.lv}${leveledUp ? ' 🎉 LEVEL UP!' : ''}<br>
         🎟️ 뽑기 쿠폰 +${ticketGain}장 (보유: ${gachaTickets}장)<br>
@@ -2325,6 +2388,7 @@
           <button id="btnRedeemCode" style="flex-shrink:0;padding:0 14px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff7e47,#ffb338);color:#fff;font-family:var(--font-title);font-size:14px;cursor:pointer;">확인</button>
         </div>
         <div id="secretCodeMsg" style="font-size:12px;margin-top:6px;font-weight:700;color:#6e4b30;line-height:1.4;"></div>
+        <div id="foundCodesBox"></div>
       </div>
       <button class="primary-pill-btn" style="background:#7b5b43;" id="btnQuitHome">🏠 시작 화면으로</button>
     `);
@@ -2347,6 +2411,17 @@
       }
       return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
     };
+    const foundCodesBox = document.getElementById('foundCodesBox');
+    if (foundCodesBox) {
+      const fMap = getFoundCodesMap();
+      const fList = Object.values(fMap);
+      if (fList.length > 0) {
+        foundCodesBox.innerHTML = `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2c79d;font-size:11.5px;color:#7a4b2a;">
+          <div style="font-weight:800;margin-bottom:4px;">발견한 비밀 코드</div>
+          ${fList.map((c) => `<div style="font-family:monospace;font-weight:800;color:#5b2e00;background:#fff0d4;border-radius:8px;padding:3px 8px;margin-bottom:3px;user-select:text;">${c}</div>`).join('')}
+        </div>`;
+      }
+    }
     const redeemBtn = document.getElementById('btnRedeemCode');
     const codeInput = document.getElementById('secretCodeInput');
     const codeMsg = document.getElementById('secretCodeMsg');
@@ -2515,6 +2590,7 @@
         if (gachaTickets < 1) return;
         gachaTickets -= 1;
         localStorage.setItem('fcd_tickets', String(gachaTickets));
+        trackGachaPull();
         const r = Math.random() * 100;
         const rar = r < 42 ? '성장' : r < 68 ? '일반' : r < 84 ? '희귀' : r < 93 ? '영웅' : r < 97 ? '노인' : r < 99 ? '전설' : '신화';
         const pool = charList.filter((x) => x.rarity === rar);
@@ -2552,6 +2628,7 @@
             metaGold -= upCost;
             charLevels[c.id] = lv + 1;
             localStorage.setItem('fcd_meta_gold', String(metaGold));
+            trackMetaGoldSpent(upCost);
             localStorage.setItem('fcd_char_levels', JSON.stringify(charLevels));
             playSfx('merge');
             openGachaModal(c, 'char');
@@ -2627,6 +2704,7 @@
           metaGold -= upCost;
           ownedArtifacts[a.id] = lv + 1;
           localStorage.setItem('fcd_meta_gold', String(metaGold));
+          trackMetaGoldSpent(upCost);
           localStorage.setItem('fcd_artifacts', JSON.stringify(ownedArtifacts));
           refreshPlayerLevelBar();
           playSfx('merge');
@@ -2639,6 +2717,7 @@
       if (gachaTickets < 1) return;
       gachaTickets -= 1;
       localStorage.setItem('fcd_tickets', String(gachaTickets));
+      trackGachaPull();
       const r = Math.random() * 100;
       const rar = r < 45 ? '일반' : r < 73 ? '희귀' : r < 86 ? '영웅' : r < 96 ? '전용' : '전설';
       const pool = ARTIFACTS.filter((x) => x.rarity === rar);
@@ -2837,6 +2916,7 @@
         metaGold -= cost;
         runeLevels[r.id] = lv + 1;
         localStorage.setItem('fcd_meta_gold', String(metaGold));
+        trackMetaGoldSpent(cost);
         localStorage.setItem('fcd_runes', JSON.stringify(runeLevels));
         refreshPlayerLevelBar();
         playSfx('merge');
@@ -2973,6 +3053,7 @@
         const item = items.find((x) => x.id === id);
         if (!item || item.left <= 0 || metaGold < item.price) return;
         metaGold -= item.price;
+        if (item.price > 0) trackMetaGoldSpent(item.price);
         let msg = '';
         if (id === 'free_gold') {
           metaGold += 50;
