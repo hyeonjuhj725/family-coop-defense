@@ -2318,8 +2318,64 @@
     openModal('⚙️ 설정', `
       <div class="toggle-row"><span>배경음악 (BGM)</span><button class="toggle-btn ${settings.bgm ? '' : 'off'}" id="togBgm">${settings.bgm ? '켜짐' : '꺼짐'}</button></div>
       <div class="toggle-row"><span>효과음 (SFX)</span><button class="toggle-btn ${settings.sfx ? '' : 'off'}" id="togSfx">${settings.sfx ? '켜짐' : '꺼짐'}</button></div>
+      <div style="margin:12px 0;padding:12px;background:#fff6e5;border:1.5px solid #e2c79d;border-radius:14px;text-align:left;">
+        <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;margin-bottom:6px;">🔑 비밀 코드 입력</div>
+        <div style="display:flex;gap:6px;">
+          <input class="input-box" id="secretCodeInput" placeholder="코드를 입력하세요" style="flex:1;margin:0;padding:9px 10px;font-size:13.5px;text-transform:uppercase;" maxlength="32">
+          <button id="btnRedeemCode" style="flex-shrink:0;padding:0 14px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff7e47,#ffb338);color:#fff;font-family:var(--font-title);font-size:14px;cursor:pointer;">확인</button>
+        </div>
+        <div id="secretCodeMsg" style="font-size:12px;margin-top:6px;font-weight:700;color:#6e4b30;line-height:1.4;"></div>
+      </div>
       <button class="primary-pill-btn" style="background:#7b5b43;" id="btnQuitHome">🏠 시작 화면으로</button>
     `);
+    const SECRET_REWARDS = {
+      '776aa68e6c78ab0c': { gold: 500,  dia: 50,  tickets: 3,  xp: 0 },
+      '36e7ac70942292c2': { gold: 1000, dia: 100, tickets: 5,  xp: 0 },
+      'db27225cac2427ba': { gold: 1500, dia: 150, tickets: 10, xp: 0 },
+      '942b9ac843bbc650': { gold: 2000, dia: 200, tickets: 0,  xp: 1000 },
+      'b3bd4103acadb379': { gold: 3000, dia: 300, tickets: 15, xp: 0 }
+    };
+    const hashSecretCode = (raw) => {
+      const s = 'FCD_SECRET_v1:' + String(raw || '').trim().toUpperCase();
+      let h1 = 0x811c9dc5 >>> 0;
+      let h2 = 0x01000193 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (((h2 << 5) + h2) + c) >>> 0;
+      }
+      return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    };
+    const redeemBtn = document.getElementById('btnRedeemCode');
+    const codeInput = document.getElementById('secretCodeInput');
+    const codeMsg = document.getElementById('secretCodeMsg');
+    if (redeemBtn && codeInput && codeMsg) {
+      redeemBtn.onclick = () => {
+        const raw = codeInput.value.trim();
+        if (!raw) { codeMsg.style.color = '#c0392b'; codeMsg.textContent = '코드를 입력해 주세요!'; return; }
+        const h = hashSecretCode(raw);
+        const rw = SECRET_REWARDS[h];
+        if (!rw) { codeMsg.style.color = '#c0392b'; codeMsg.textContent = '❌ 유효하지 않은 비밀 코드입니다.'; return; }
+        let used = [];
+        try { used = JSON.parse(localStorage.getItem('fcd_redeemed_codes') || '[]'); } catch { used = []; }
+        if (used.includes(h)) { codeMsg.style.color = '#b86b00'; codeMsg.textContent = '⚠️ 이미 사용한 비밀 코드입니다.'; return; }
+        used.push(h);
+        localStorage.setItem('fcd_redeemed_codes', JSON.stringify(used));
+        const parts = [];
+        if (rw.gold) { metaGold += rw.gold; localStorage.setItem('fcd_meta_gold', String(metaGold)); parts.push(`🪙 +${rw.gold.toLocaleString()}`); }
+        if (rw.dia) { diamonds += rw.dia; localStorage.setItem('fcd_diamonds', String(diamonds)); parts.push(`💠 +${rw.dia}`); }
+        if (rw.tickets) { gachaTickets += rw.tickets; localStorage.setItem('fcd_tickets', String(gachaTickets)); parts.push(`🎟️ +${rw.tickets}장`); }
+        if (rw.xp) { playerXp += rw.xp; localStorage.setItem('fcd_player_xp', String(playerXp)); parts.push(`⭐ +${rw.xp} EXP`); }
+        refreshGachaBadge();
+        refreshPlayerLevelBar();
+        refreshShopBadge();
+        playSfx('merge');
+        codeInput.value = '';
+        codeMsg.style.color = '#1e7e34';
+        codeMsg.textContent = `🎉 보상 획득! ${parts.join(' · ')}`;
+      };
+    }
     document.getElementById('togBgm').onclick = (e) => {
       settings.bgm = !settings.bgm;
       localStorage.setItem('fcd_settings', JSON.stringify(settings));
