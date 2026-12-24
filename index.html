@@ -1756,9 +1756,20 @@
 
     const pos = getSlotCenterPct(toIdx);
     spawnPopText(pos.x, pos.y, `✨ ${nextChar.name}!`);
-    if (nextChar.rarity === '신화') {
-      playSfx('mythic');
-      showBanner('✨ 신화 캐릭터 등장! ✨', false);
+    if (nextChar.stage === 6 && nextChar.rarity !== '일반') {
+      if (nextChar.rarity === '신화') {
+        playSfx('mythic');
+        showBanner(`✨ 신화 [${nextChar.name}] 등장! ✨`, false);
+      } else if (nextChar.rarity === '전설') {
+        playSfx('mythic');
+        showBanner(`🌟 전설 [${nextChar.name}] 등장!`, false);
+      } else if (nextChar.rarity === '영웅') {
+        playSfx('merge');
+        showBanner(`💙 영웅 [${nextChar.name}] 등장!`, false);
+      } else if (nextChar.rarity === '희귀') {
+        playSfx('merge');
+        showBanner(`💚 희귀 [${nextChar.name}] 등장!`, false);
+      }
     } else {
       playSfx('merge');
     }
