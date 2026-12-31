@@ -132,15 +132,29 @@
   .menu-btn.coop { grid-column: 1 / -1; background: linear-gradient(180deg, #5eb8ff, #368ce2); color: #fff; font-size: 17px; }
   .menu-btn.soft { background: #fff3de; color: #5b3d25; border: 1.5px solid #e2c79d; font-size: 14px; }
   .menu-btn.full { grid-column: 1 / -1; }
+  .start-badge-row {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; margin-top: 5px;
+  }
   .creator-badge {
     display: inline-flex; align-items: center; justify-content: center;
-    margin-top: 5px; padding: 3px 12px; border-radius: 999px;
+    padding: 3px 12px; border-radius: 999px;
     background: rgba(255, 243, 222, 0.95); color: #7a4b2a;
     border: 1.5px solid #e2c79d;
     font-family: var(--font-title); font-size: 12.5px;
     letter-spacing: 0.3px;
     user-select: none;
   }
+  .title-badge-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 3px 12px; border-radius: 999px;
+    background: linear-gradient(180deg, #fff9e6, #ffe8a3); color: #6d3b00;
+    border: 1.5px solid #e5b84b;
+    font-family: var(--font-title); font-size: 12.5px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+  }
+  .title-badge-btn:active { transform: translateY(1px); }
   .diff-bar {
     grid-column: 1 / -1;
     display: flex; gap: 6px;
@@ -547,7 +561,10 @@
     <div class="start-title-wrap">
       <div class="start-sub">우리 가족 총출동! 랜덤 진화 타워디펜스</div>
       <h1 class="start-title">가족협동디펜스</h1>
-      <div class="creator-badge">제작자:이현준</div>
+      <div class="start-badge-row">
+        <div class="creator-badge">제작자:이현준</div>
+        <button class="title-badge-btn" id="btnStartTitle"><span id="startTitleText">🌱 새내기 수호자</span><span id="titleAlertDot" style="display:none;color:#e53935;font-weight:900;font-size:11px;">●</span></button>
+      </div>
     </div>
 
     <div class="player-lv-bar" id="playerLvBar">
@@ -1004,6 +1021,7 @@
       runeBtn.classList.toggle('locked', !unlocked);
       runeBtn.textContent = unlocked ? '🔮 룬 강화' : '🔒 룬 (Lv.5)';
     }
+    if (typeof refreshTitleBadge === 'function') refreshTitleBadge();
   }
   let charLevels = JSON.parse(localStorage.getItem('fcd_char_levels') || '{}');
   let clearedDiffs = new Set(JSON.parse(localStorage.getItem('fcd_cleared_diffs') || '[]'));
@@ -3627,7 +3645,112 @@
   refreshQuestBadge();
   refreshAttendBadge();
   refreshWaveRewardBadge();
+
+  const FAMILY_TITLES = [
+    { id:'rookie',  label:'🌱 새내기 수호자',     desc:'가족협동디펜스 시작!',         target:1,  gold:0,   dia:0,  prog:() => 1 },
+    { id:'wave_10', label:'🧹 청소 반장',         desc:'최고 웨이브 10W 돌파',         target:10, gold:50,  dia:5,  prog:() => bestClearedWave },
+    { id:'wave_25', label:'⚔️ 우리집 용사',       desc:'최고 웨이브 25W 돌파',         target:25, gold:100, dia:10, prog:() => bestClearedWave },
+    { id:'wave_50', label:'🛡️ 일반 정복자',       desc:'일반 50W 클리어 달성',         target:50, gold:200, dia:20, prog:() => bestClearedWave },
+    { id:'dex_8',   label:'👨‍👩‍👧 다정한 대가족',   desc:'가족 도감 8종 수집',           target:8,  gold:60,  dia:6,  prog:() => dexUnlocked.size },
+    { id:'dex_15',  label:'🏠 마을의 유명 가족',  desc:'가족 도감 15종 수집',          target:15, gold:150, dia:15, prog:() => dexUnlocked.size },
+    { id:'art_10',  label:'🎁 보물 상자 단골',    desc:'유물 10종 수집',               target:10, gold:80,  dia:8,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_25',  label:'💎 황금 수집가',       desc:'유물 25종 수집',               target:25, gold:180, dia:18, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'lv_3',    label:'⭐ 든든한 조력자',     desc:'플레이어 Lv.3 달성',           target:3,  gold:70,  dia:7,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_7',    label:'🌟 베테랑 사령관',     desc:'플레이어 Lv.7 달성',           target:7,  gold:180, dia:18, prog:() => getPlayerLevelInfo(playerXp).lv }
+  ];
+  let equippedTitleId = localStorage.getItem('fcd_equipped_title') || 'rookie';
+  let claimedTitleIds = new Set(JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]'));
+  function getTitleObj(id) {
+    return FAMILY_TITLES.find((t) => t.id === id) || FAMILY_TITLES[0];
+  }
+  function refreshTitleBadge() {
+    const cur = getTitleObj(equippedTitleId);
+    const unlockedCur = cur.prog() >= cur.target;
+    const display = unlockedCur ? cur : FAMILY_TITLES[0];
+    const txtEl = document.getElementById('startTitleText');
+    if (txtEl) txtEl.textContent = display.label;
+    const dotEl = document.getElementById('titleAlertDot');
+    if (dotEl) {
+      const hasClaimable = FAMILY_TITLES.some((t) => (t.gold > 0 || t.dia > 0) && !claimedTitleIds.has(t.id) && t.prog() >= t.target);
+      dotEl.style.display = hasClaimable ? 'inline' : 'none';
+    }
+  }
+  function openTitleModal(toastMsg = '') {
+    const equipped = getTitleObj(equippedTitleId);
+    const rows = FAMILY_TITLES.map((t) => {
+      const val = Math.min(t.target, Math.max(0, t.prog()));
+      const unlocked = val >= t.target;
+      const claimed = claimedTitleIds.has(t.id);
+      const isEquipped = equipped.id === t.id && unlocked;
+      const pct = Math.min(100, Math.round((val / t.target) * 100));
+      const rwText = (t.gold || t.dia) ? `🪙 +${t.gold} · 💠 +${t.dia}` : '기본 칭호';
+      let actionHtml = '';
+      if (!unlocked) {
+        actionHtml = `<span style="font-size:11.5px;color:#9b8168;font-weight:700;">${val} / ${t.target}</span>`;
+      } else if (!claimed && (t.gold > 0 || t.dia > 0)) {
+        actionHtml = `<button class="primary-pill-btn title-claim-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:linear-gradient(180deg,#ff9d42,#ea6b18);">🎁 받기</button>`;
+      } else if (isEquipped) {
+        actionHtml = `<span style="font-size:11.5px;font-weight:900;color:#2e7d32;background:#e8f5e9;padding:4px 9px;border-radius:999px;border:1px solid #a5d6a7;">착용 중</span>`;
+      } else {
+        actionHtml = `<button class="primary-pill-btn title-equip-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:#fff;color:#6d3b00;border:1.5px solid #e5b84b;box-shadow:none;">착용</button>`;
+      }
+      return `
+        <div style="background:${isEquipped ? '#fff9e6' : (unlocked ? '#fffdf7' : '#f7f1e7')};border:1.5px solid ${isEquipped ? '#e5b84b' : (unlocked ? '#e2c79d' : '#dfd2c0')};border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;">${t.label}</div>
+              <div style="font-size:12px;color:#7a5b3e;margin-top:1px;">${t.desc} · <strong style="color:#a05200;">${rwText}</strong></div>
+            </div>
+            <div style="flex-shrink:0;">${actionHtml}</div>
+          </div>
+          <div style="margin-top:6px;height:6px;border-radius:999px;background:#eadcc7;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${unlocked ? '#4caf50' : '#f2a65a'};border-radius:999px;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    const toastHtml = toastMsg ? `<div style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;margin-bottom:10px;text-align:center;">${toastMsg}</div>` : '';
+    const headHtml = `<div style="background:#fff6e5;border:1.5px solid #e2c79d;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#5b3d25;text-align:center;">현재 칭호: <strong style="color:#6d3b00;">${equipped.label}</strong></div>`;
+    openModal('🏅 가족 칭호', `${toastHtml}${headHtml}<div>${rows}</div>`);
+    document.querySelectorAll('.title-claim-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const tid = btn.getAttribute('data-tid');
+        const t = FAMILY_TITLES.find((x) => x.id === tid);
+        if (!t || claimedTitleIds.has(tid) || t.prog() < t.target) return;
+        claimedTitleIds.add(tid);
+        localStorage.setItem('fcd_claimed_titles', JSON.stringify([...claimedTitleIds]));
+        if (t.gold) { metaGold += t.gold; localStorage.setItem('fcd_meta_gold', String(metaGold)); }
+        if (t.dia) { diamonds += t.dia; localStorage.setItem('fcd_diamonds', String(diamonds)); }
+        equippedTitleId = tid;
+        localStorage.setItem('fcd_equipped_title', equippedTitleId);
+        playSfx('gold');
+        refreshPlayerLevelBar();
+        openTitleModal(`${t.label} 달성 보상 수령! 🪙 +${t.gold} · 💠 +${t.dia} (자동 착용)`);
+      };
+    });
+    document.querySelectorAll('.title-equip-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const tid = btn.getAttribute('data-tid');
+        const t = FAMILY_TITLES.find((x) => x.id === tid);
+        if (!t || t.prog() < t.target) return;
+        equippedTitleId = tid;
+        localStorage.setItem('fcd_equipped_title', equippedTitleId);
+        playSfx('merge');
+        refreshTitleBadge();
+        openTitleModal(`${t.label} 칭호를 착용했어요!`);
+      };
+    });
+  }
+  refreshTitleBadge();
+  const btnStartTitleEl = document.getElementById('btnStartTitle');
+  if (btnStartTitleEl) btnStartTitleEl.onclick = () => openTitleModal();
+
   const GAME_NOTICES = [
+    {
+      date: '2026.12.31',
+      title: '🏅 가족 칭호 시스템 오픈!',
+      body: '시작 화면 제목 아래 칭호 배지를 눌러 보세요! 웨이브·도감·유물·레벨을 달성하면 귀여운 칭호 10종과 보상(골드·다이아)을 받을 수 있고, 원하는 칭호를 골라 장착할 수 있어요.'
+    },
     {
       date: '2026.12.27',
       title: '🎄 2026 연말 특별 주말 이벤트 오픈! (~1/3)',
