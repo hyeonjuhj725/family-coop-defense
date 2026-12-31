@@ -439,6 +439,29 @@
     animation: bannerPop 1.8s ease forwards;
   }
   .banner-alert.boss-warn { background: linear-gradient(135deg, rgba(132, 34, 196, 0.96), rgba(214, 38, 108, 0.96)); }
+  .shop-purchase-banner {
+    position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%);
+    z-index: 95; pointer-events: none; text-align: center;
+    max-width: min(88vw, 360px); width: max-content;
+    padding: 16px 24px; border-radius: 22px;
+    font-family: var(--font-title); font-size: 19px; line-height: 1.35; color: #fff;
+    background: linear-gradient(135deg, rgba(255, 160, 20, 0.98), rgba(235, 72, 42, 0.98));
+    border: 3px solid #fff3b0;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 200, 60, 0.55);
+    animation: shopBannerPop 2.2s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    word-break: keep-all;
+  }
+  .shop-purchase-banner .spb-sub {
+    display: block; font-size: 12.5px; font-weight: 800; color: #fff6c2; margin-bottom: 4px;
+    letter-spacing: 0.4px;
+  }
+  @keyframes shopBannerPop {
+    0% { opacity: 0; transform: translate(-50%, -32%) scale(0.55); }
+    14% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    24% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(0.94); }
+  }
   @keyframes bannerPop {
     0% { opacity: 0; transform: translate(-50%, -40%) scale(0.7); }
     15% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
@@ -3133,6 +3156,18 @@
     const hasEventGift = isYearEndEventActive() && !isYearEndGiftClaimed();
     dot.style.display = (hasFreeDaily || hasEventGift) ? 'inline' : 'none';
   }
+  function showShopBanner(text, label = '🛒 구매 완료!') {
+    document.querySelectorAll('.shop-purchase-banner').forEach((el) => el.remove());
+    const div = document.createElement('div');
+    div.className = 'shop-purchase-banner';
+    const sub = document.createElement('span');
+    sub.className = 'spb-sub';
+    sub.textContent = label;
+    div.appendChild(sub);
+    div.appendChild(document.createTextNode(text));
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 2250);
+  }
   function openShopModal(toastMsg = '') {
     const daily = loadShopDaily();
     const boosters = loadShopBoosters();
@@ -3287,6 +3322,7 @@
         refreshGachaBadge();
         refreshPlayerLevelBar();
         refreshShopBadge();
+        showShopBanner('🎄 연말 깜짝 선물! +200🪙 · +20💠 · 뽑기 쿠폰 +2장', '🎁 이벤트 선물 수령!');
         openShopModal('🎄 연말 깜짝 선물 수령! +200🪙 · +20💠 · 뽑기 쿠폰 +2장');
       };
     }
@@ -3346,6 +3382,7 @@
         refreshPlayerLevelBar();
         refreshShopBadge();
         playSfx('mythic');
+        showShopBanner(msg, '🛒 캐릭터 · 조각 구매 완료!');
         openShopModal(msg);
       };
     });
@@ -3401,6 +3438,7 @@
         refreshPlayerLevelBar();
         refreshShopBadge();
         playSfx('mythic');
+        showShopBanner(msg, '🛒 유물 · 조각 구매 완료!');
         openShopModal(msg);
       };
     });
@@ -3425,6 +3463,7 @@
         refreshPlayerLevelBar();
         refreshShopBadge();
         playSfx('merge');
+        showShopBanner(msg, '💠 다이아 교환 완료!');
         openShopModal(msg);
       };
     });
@@ -3485,6 +3524,7 @@
         refreshPlayerLevelBar();
         refreshShopBadge();
         playSfx('merge');
+        showShopBanner(msg, id === 'free_gold' ? '🎁 무료 선물 수령!' : '🛒 구매 완료!');
         openShopModal(msg);
       };
     });
