@@ -3639,13 +3639,6 @@
     });
   }
 
-  refreshGachaBadge();
-  refreshDifficultyBar();
-  refreshPlayerLevelBar();
-  refreshQuestBadge();
-  refreshAttendBadge();
-  refreshWaveRewardBadge();
-
   const FAMILY_TITLES = [
     { id:'rookie',  label:'🌱 새내기 수호자',     desc:'가족협동디펜스 시작!',         target:1,  gold:0,   dia:0,  prog:() => 1 },
     { id:'wave_10', label:'🧹 청소 반장',         desc:'최고 웨이브 10W 돌파',         target:10, gold:50,  dia:5,  prog:() => bestClearedWave },
@@ -3744,6 +3737,13 @@
   refreshTitleBadge();
   const btnStartTitleEl = document.getElementById('btnStartTitle');
   if (btnStartTitleEl) btnStartTitleEl.onclick = () => openTitleModal();
+
+  refreshGachaBadge();
+  refreshDifficultyBar();
+  refreshPlayerLevelBar();
+  refreshQuestBadge();
+  refreshAttendBadge();
+  refreshWaveRewardBadge();
 
   const GAME_NOTICES = [
     {
