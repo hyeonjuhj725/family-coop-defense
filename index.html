@@ -3268,6 +3268,26 @@
           <button data-dia-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:72px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${canBuy?'linear-gradient(135deg,#1976d2,#42a5f5)':'#c7d5e3'};color:${canBuy?'#fff':'#5d7185'};">💠 ${it.cost}</button>
         </div>`;
     }).join('');
+    const g2dItems = [
+      { id:'g2d_5',  icon:'💠', name:'다이아 5개 교환',  desc:'골드 200개로 다이아 5개 교환', goldCost:200,  dia:5 },
+      { id:'g2d_15', icon:'💎', name:'다이아 15개 교환', desc:'골드 550개로 다이아 15개 교환 (할인!)', goldCost:550,  dia:15, tag:'추천' },
+      { id:'g2d_30', icon:'👑', name:'다이아 30개 교환', desc:'골드 1,000개로 다이아 30개 교환 (대박 할인!)', goldCost:1000, dia:30, tag:'인기' }
+    ];
+    const g2dRows = g2dItems.map((it) => {
+      const canBuy = metaGold >= it.goldCost;
+      const tagHtml = it.tag ? `<span style="background:${it.tag==='인기'?'#e67e22':'#2980b9'};color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:5px;">${it.tag}</span>` : '';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff8eb;border:1.5px solid #e6c687;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;text-align:left;">
+            <span style="font-size:25px;flex-shrink:0;">${it.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-title);font-size:14.5px;color:#5b2e13;">${it.name}${tagHtml}</div>
+              <div style="font-size:11.5px;color:#7a5b38;line-height:1.35;">${it.desc}</div>
+            </div>
+          </div>
+          <button data-g2d-id="${it.id}" ${canBuy ? '' : 'disabled'} style="flex-shrink:0;min-width:78px;padding:8px 10px;border:none;border-radius:12px;font-family:var(--font-title);font-size:13.5px;cursor:${canBuy?'pointer':'default'};background:${canBuy?'linear-gradient(135deg,#d48806,#f5b041)':'#dbd0bc'};color:${canBuy?'#fff':'#7d6b56'};">🪙 ${it.goldCost.toLocaleString()}</button>
+        </div>`;
+    }).join('');
     const artShopItems = [
       { id:'art_shard_g', icon:'🧩', name:'랜덤 유물 조각 상자', desc:'보유 유물 조각 +1개 (일 3회)', currency:'gold', price:250, left: Math.max(0, 3 - (c.art_shard_g || 0)), tag:'조각' },
       { id:'art_new_d',   icon:'🏺', name:'미보유 유물 상자', desc:'없는 유물 즉시 획득! (다 모았으면 조각 +2, 일 1회)', currency:'dia', price:35, left: Math.max(0, 1 - (c.art_new_d || 0)), tag:'추천' },
@@ -3349,6 +3369,8 @@
       <div>${charShopRows}</div>
       <div style="font-family:var(--font-title);font-size:13.5px;color:#0d47a1;text-align:left;margin:12px 0 6px;">💠 다이아 교환소 <span style="font-family:var(--font-body);font-size:11px;color:#4a6b8a;font-weight:600;">(게임 종료 시 +5~15💠 + 10W당 +1💠)</span></div>
       <div>${exRows}</div>
+      <div style="font-family:var(--font-title);font-size:13.5px;color:#8a5600;text-align:left;margin:12px 0 6px;">🪙 코인 → 💠 다이아 교환소</div>
+      <div>${g2dRows}</div>
     `);
     const claimYearEndBtn = document.getElementById('btnClaimYearEndGift');
     if (claimYearEndBtn) {
@@ -3506,6 +3528,24 @@
         refreshPlayerLevelBar();
         refreshShopBadge();
         playSfx('merge');
+        showShopBanner(msg, '💠 다이아 교환 완료!');
+        openShopModal(msg);
+      };
+    });
+    document.querySelectorAll('[data-g2d-id]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.g2dId;
+        const it = g2dItems.find((x) => x.id === id);
+        if (!it || metaGold < it.goldCost) return;
+        metaGold -= it.goldCost;
+        diamonds += it.dia;
+        trackMetaGoldSpent(it.goldCost);
+        localStorage.setItem('fcd_meta_gold', String(metaGold));
+        localStorage.setItem('fcd_diamonds', String(diamonds));
+        refreshPlayerLevelBar();
+        refreshShopBadge();
+        playSfx('merge');
+        const msg = `🪙 ${it.goldCost.toLocaleString()} → 💠 다이아 +${it.dia}개로 교환했어요!`;
         showShopBanner(msg, '💠 다이아 교환 완료!');
         openShopModal(msg);
       };
