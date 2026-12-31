@@ -48,7 +48,7 @@
     background: linear-gradient(180deg, rgba(255, 249, 236, 0.96), rgba(255, 240, 214, 0.94));
     border: 2.5px solid #fff;
     border-radius: 20px;
-    padding: 46px 14px 12px;
+    padding: 58px 14px 12px;
     box-shadow: 0 8px 20px rgba(45, 22, 58, 0.25);
     flex-shrink: 0;
   }
@@ -556,18 +556,55 @@
     background: #3d9a5c; color: #fff;
   }
   .toggle-btn.off { background: #b5a697; }
+  .profile-top-fab {
+    position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 10px;
+    z-index: 7; display: inline-flex; align-items: center;
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    max-width: calc(100% - 102px);
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,0.2));
+  }
+  .profile-top-fab:active { transform: translateY(1px); }
+  .profile-avatar-circle {
+    position: relative; z-index: 2;
+    width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(180deg, #fffdf5, #ffe7a8);
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 2px #d89b2c, 0 3px 8px rgba(0,0,0,0.22);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .profile-avatar-circle img {
+    width: 100%; height: 100%; object-fit: contain; transform: scale(1.06);
+  }
+  .profile-title-ribbon {
+    position: relative; z-index: 1;
+    margin-left: -14px; padding: 6px 14px 6px 22px;
+    background: linear-gradient(135deg, #fff5d6, #ffd778);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px #d4962a;
+    border-radius: 0 12px 12px 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+    font-family: 'Jua', sans-serif; font-size: 13px; color: #5b2e00;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 175px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .profile-alert-dot {
+    position: absolute; top: -2px; right: -2px; z-index: 3;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #e53935; border: 2px solid #fff; display: none;
+  }
+  .attend-mini-btn {
+    padding: 3px 11px; border-radius: 999px;
+    background: #fff3de; color: #9c4100;
+    border: 1.5px solid #e5b84b;
+    font-family: var(--font-title); font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .attend-mini-btn:active { transform: translateY(1px); }
   .settings-top-fab {
     position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px;
     z-index: 6; border: 1.5px solid rgba(255,255,255,0.65);
     background: rgba(255,248,236,0.88); color: #4b2c1d;
-    border-radius: 999px; padding: 7px 12px;
-    font-family: 'Jua', sans-serif; font-size: 13.5px; cursor: pointer;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
-  }
-  .attend-top-fab {
-    position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px;
-    z-index: 6; border: 1.5px solid rgba(255,243,196,0.85);
-    background: rgba(255,248,236,0.92); color: #9c4100;
     border-radius: 999px; padding: 7px 12px;
     font-family: 'Jua', sans-serif; font-size: 13.5px; cursor: pointer;
     box-shadow: 0 3px 10px rgba(0,0,0,0.16);
@@ -579,14 +616,20 @@
 
   <!-- 1. Start Screen -->
   <section class="screen start-screen" id="startScreen">
-    <button class="attend-top-fab" id="btnStartAttend">🎁 출석체크 <span id="attendAlertDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
+    <button class="profile-top-fab" id="btnStartTitle" title="프로필 · 칭호 꾸미기">
+      <div class="profile-avatar-circle">
+        <img id="startProfileImg" src="assets/char-newborn.png" alt="프로필 캐릭터" draggable="false">
+      </div>
+      <div class="profile-title-ribbon"><span id="startTitleText">🌱 새내기 수호자</span></div>
+      <span class="profile-alert-dot" id="titleAlertDot"></span>
+    </button>
     <button class="settings-top-fab" id="btnStartSettings">⚙️ 설정</button>
     <div class="start-title-wrap">
       <div class="start-sub">우리 가족 총출동! 랜덤 진화 타워디펜스</div>
       <h1 class="start-title">가족협동디펜스</h1>
       <div class="start-badge-row">
         <div class="creator-badge">제작자:이현준</div>
-        <button class="title-badge-btn" id="btnStartTitle"><span id="startTitleText">🌱 새내기 수호자</span><span id="titleAlertDot" style="display:none;color:#e53935;font-weight:900;font-size:11px;">●</span></button>
+        <button class="attend-mini-btn" id="btnStartAttend">🎁 출석체크 <span id="attendAlertDot" style="display:none;color:#e53935;font-weight:900;">●</span></button>
       </div>
     </div>
 
@@ -3680,21 +3723,73 @@
   }
 
   const FAMILY_TITLES = [
-    { id:'rookie',  label:'🌱 새내기 수호자',     desc:'가족협동디펜스 시작!',         target:1,  gold:0,   dia:0,  prog:() => 1 },
-    { id:'wave_10', label:'🧹 청소 반장',         desc:'최고 웨이브 10W 돌파',         target:10, gold:50,  dia:5,  prog:() => bestClearedWave },
-    { id:'wave_25', label:'⚔️ 우리집 용사',       desc:'최고 웨이브 25W 돌파',         target:25, gold:100, dia:10, prog:() => bestClearedWave },
-    { id:'wave_50', label:'🛡️ 일반 정복자',       desc:'일반 50W 클리어 달성',         target:50, gold:200, dia:20, prog:() => bestClearedWave },
-    { id:'dex_8',   label:'👨‍👩‍👧 다정한 대가족',   desc:'가족 도감 8종 수집',           target:8,  gold:60,  dia:6,  prog:() => dexUnlocked.size },
-    { id:'dex_15',  label:'🏠 마을의 유명 가족',  desc:'가족 도감 15종 수집',          target:15, gold:150, dia:15, prog:() => dexUnlocked.size },
-    { id:'art_10',  label:'🎁 보물 상자 단골',    desc:'유물 10종 수집',               target:10, gold:80,  dia:8,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_25',  label:'💎 황금 수집가',       desc:'유물 25종 수집',               target:25, gold:180, dia:18, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'lv_3',    label:'⭐ 든든한 조력자',     desc:'플레이어 Lv.3 달성',           target:3,  gold:70,  dia:7,  prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_7',    label:'🌟 베테랑 사령관',     desc:'플레이어 Lv.7 달성',           target:7,  gold:180, dia:18, prog:() => getPlayerLevelInfo(playerXp).lv }
+    // 기본 · 성장 단계
+    { id:'rookie',   label:'🌱 새내기 수호자',      desc:'가족협동디펜스 시작!',            target:1,   gold:0,   dia:0,  prog:() => 1 },
+    { id:'wave_5',   label:'🧤 먼지 털이 신입',     desc:'최고 웨이브 5W 돌파',             target:5,   gold:30,  dia:3,  prog:() => bestClearedWave },
+    { id:'wave_10',  label:'🧹 청소 반장',          desc:'최고 웨이브 10W 돌파',            target:10,  gold:50,  dia:5,  prog:() => bestClearedWave },
+    { id:'wave_20',  label:'🧺 빨래 정리 달인',     desc:'최고 웨이브 20W 돌파',            target:20,  gold:80,  dia:8,  prog:() => bestClearedWave },
+    { id:'wave_25',  label:'⚔️ 우리집 용사',        desc:'최고 웨이브 25W 돌파',            target:25,  gold:100, dia:10, prog:() => bestClearedWave },
+    { id:'wave_35',  label:'🔥 집안일 해결사',      desc:'최고 웨이브 35W 돌파',            target:35,  gold:140, dia:14, prog:() => bestClearedWave },
+    { id:'wave_45',  label:'⚡ 막바지 돌격대장',    desc:'최고 웨이브 45W 돌파',            target:45,  gold:180, dia:18, prog:() => bestClearedWave },
+    { id:'wave_50',  label:'🛡️ 일반 정복자',        desc:'일반 50W 클리어 달성',            target:50,  gold:220, dia:22, prog:() => bestClearedWave },
+    { id:'wave_75',  label:'🏆 어려움 도전자',      desc:'최고 웨이브 75W 돌파',            target:75,  gold:300, dia:30, prog:() => bestClearedWave },
+    { id:'wave_100', label:'👑 어려움 정복자',      desc:'어려움 100W 클리어 달성',         target:100, gold:400, dia:40, prog:() => bestClearedWave },
+    { id:'wave_125', label:'🌑 어둠의 맞수',        desc:'최고 웨이브 125W 돌파',           target:125, gold:500, dia:50, prog:() => bestClearedWave },
+    { id:'wave_150', label:'😈 흑화 완전 정복',     desc:'흑화 150W 올클리어!',             target:150, gold:800, dia:80, prog:() => bestClearedWave },
+    // 난이도 클리어
+    { id:'clr_norm', label:'😊 평화로운 저녁',      desc:'일반 난이도 승리',                target:1,   gold:120, dia:12, prog:() => clearedDiffs.has('normal') ? 1 : 0 },
+    { id:'clr_hard', label:'🍗 치킨 파티 주인공',   desc:'어려움 난이도 승리',              target:1,   gold:250, dia:25, prog:() => clearedDiffs.has('hard') ? 1 : 0 },
+    { id:'clr_dark', label:'👼 수호신의 축복',      desc:'흑화 난이도 승리',                target:1,   gold:500, dia:50, prog:() => clearedDiffs.has('dark') ? 1 : 0 },
+    // 가족 도감
+    { id:'dex_4',    label:'👶 북적이는 거실',      desc:'가족 도감 4종 수집',              target:4,   gold:30,  dia:3,  prog:() => dexUnlocked.size },
+    { id:'dex_8',    label:'👨‍👩‍👧 다정한 대가족',    desc:'가족 도감 8종 수집',              target:8,   gold:60,  dia:6,  prog:() => dexUnlocked.size },
+    { id:'dex_12',   label:'🎂 명절 잔칫집',        desc:'가족 도감 12종 수집',             target:12,  gold:110, dia:11, prog:() => dexUnlocked.size },
+    { id:'dex_15',   label:'🏠 마을의 유명 가족',   desc:'가족 도감 15종 수집',             target:15,  gold:150, dia:15, prog:() => dexUnlocked.size },
+    { id:'dex_20',   label:'🎊 전설의 가문',        desc:'가족 도감 20종 수집',             target:20,  gold:240, dia:24, prog:() => dexUnlocked.size },
+    { id:'dex_24',   label:'🌈 완벽한 대가족',      desc:'가족 도감 24종 올컬렉트!',        target:24,  gold:400, dia:40, prog:() => dexUnlocked.size },
+    // 유물 수집
+    { id:'art_5',    label:'🔎 반짝이 수집가',      desc:'유물 5종 수집',                   target:5,   gold:40,  dia:4,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_10',   label:'🎁 보물 상자 단골',     desc:'유물 10종 수집',                  target:10,  gold:80,  dia:8,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_20',   label:'🏺 박물관 관장님',      desc:'유물 20종 수집',                  target:20,  gold:140, dia:14, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_25',   label:'💎 황금 수집가',        desc:'유물 25종 수집',                  target:25,  gold:180, dia:18, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_40',   label:'👑 왕실 보물지기',      desc:'유물 40종 수집',                  target:40,  gold:320, dia:32, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    // 플레이어 레벨
+    { id:'lv_2',     label:'✨ 성실한 새싹',        desc:'플레이어 Lv.2 달성',              target:2,   gold:40,  dia:4,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_3',     label:'⭐ 든든한 조력자',      desc:'플레이어 Lv.3 달성',              target:3,   gold:70,  dia:7,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_5',     label:'🔮 룬 마스터 입문',     desc:'플레이어 Lv.5 달성 (룬 해금)',    target:5,   gold:120, dia:12, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_7',     label:'🌟 베테랑 사령관',      desc:'플레이어 Lv.7 달성',              target:7,   gold:180, dia:18, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_10',    label:'🌠 전설의 지휘관',      desc:'플레이어 Lv.10 달성',             target:10,  gold:300, dia:30, prog:() => getPlayerLevelInfo(playerXp).lv },
+    // 재화 & 전용 유물 & 등급
+    { id:'dia_50',   label:'💠 다이아 저금왕',      desc:'현재 다이아 50개 이상 보유',      target:50,  gold:80,  dia:5,  prog:() => diamonds },
+    { id:'gold_1k',  label:'🪙 골드 부자',          desc:'현재 유물 골드 1,000 이상 보유',  target:1000, gold:100, dia:10, prog:() => metaGold },
+    { id:'excl_1',   label:'🗡️ 전용 유물 주인',     desc:'전용 유물 1종 이상 획득',         target:1,   gold:120, dia:12, prog:() => ARTIFACTS.filter((a) => a.rarity === '전용' && (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'myth_dex', label:'🦄 신화 목격자',        desc:'신화 등급 가족 도감 등록',        target:1,   gold:200, dia:20, prog:() => (dexUnlocked.has('myth_mom') || dexUnlocked.has('myth_dad')) ? 1 : 0 },
+    { id:'leg_dex',  label:'💫 전설의 동반자',      desc:'전설 등급 가족 도감 등록',        target:1,   gold:150, dia:15, prog:() => (dexUnlocked.has('super_mom') || dexUnlocked.has('super_dad')) ? 1 : 0 },
+    // 50종 확장 (추가 14종)
+    { id:'wave_15',  label:'🧼 설거지 킬러',        desc:'최고 웨이브 15W 돌파',            target:15,  gold:65,  dia:6,  prog:() => bestClearedWave },
+    { id:'wave_30',  label:'🌪️ 청소기 폭주족',      desc:'최고 웨이브 30W 돌파',            target:30,  gold:120, dia:12, prog:() => bestClearedWave },
+    { id:'wave_60',  label:'🔥 매운맛 입문자',      desc:'최고 웨이브 60W 돌파',            target:60,  gold:260, dia:26, prog:() => bestClearedWave },
+    { id:'wave_90',  label:'⚔️ 백전노장 수호자',    desc:'최고 웨이브 90W 돌파',            target:90,  gold:360, dia:36, prog:() => bestClearedWave },
+    { id:'wave_110', label:'🌙 밤하늘 방패',        desc:'최고 웨이브 110W 돌파',           target:110, gold:440, dia:44, prog:() => bestClearedWave },
+    { id:'wave_140', label:'👹 최후의 결전 직전',   desc:'최고 웨이브 140W 돌파',           target:140, gold:620, dia:62, prog:() => bestClearedWave },
+    { id:'dex_10',   label:'📸 가족사진 한가득',    desc:'가족 도감 10종 수집',             target:10,  gold:90,  dia:9,  prog:() => dexUnlocked.size },
+    { id:'dex_18',   label:'🏘️ 동네 인싸 가족',     desc:'가족 도감 18종 수집',             target:18,  gold:190, dia:19, prog:() => dexUnlocked.size },
+    { id:'art_15',   label:'🧰 알짜 유물 수집가',   desc:'유물 15종 수집',                  target:15,  gold:110, dia:11, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_30',   label:'💍 빛나는 컬렉터',      desc:'유물 30종 수집',                  target:30,  gold:240, dia:24, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_50',   label:'🏛️ 유물 대백과',        desc:'유물 50종 수집',                  target:50,  gold:420, dia:42, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'lv_4',     label:'🎯 실력 상승 중',       desc:'플레이어 Lv.4 달성',              target:4,   gold:95,  dia:9,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_8',     label:'🦁 우리집 기둥',        desc:'플레이어 Lv.8 달성',              target:8,   gold:220, dia:22, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'dia_100',  label:'💎 다이아 부호',        desc:'현재 다이아 100개 이상 보유',     target:100, gold:150, dia:10, prog:() => diamonds }
   ];
   let equippedTitleId = localStorage.getItem('fcd_equipped_title') || 'rookie';
   let claimedTitleIds = new Set(JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]'));
+  let equippedAvatarId = localStorage.getItem('fcd_equipped_avatar') || 'newborn';
   function getTitleObj(id) {
     return FAMILY_TITLES.find((t) => t.id === id) || FAMILY_TITLES[0];
+  }
+  function isAvatarUnlocked(charId) {
+    if (charId === 'newborn') return true;
+    return dexUnlocked.has(charId) || (charLevels[charId] || 0) > 0;
   }
   function refreshTitleBadge() {
     const cur = getTitleObj(equippedTitleId);
@@ -3702,49 +3797,115 @@
     const display = unlockedCur ? cur : FAMILY_TITLES[0];
     const txtEl = document.getElementById('startTitleText');
     if (txtEl) txtEl.textContent = display.label;
+    const imgEl = document.getElementById('startProfileImg');
+    if (imgEl) {
+      const avId = isAvatarUnlocked(equippedAvatarId) ? equippedAvatarId : 'newborn';
+      imgEl.src = CHAR_IMG_MAP[avId] || 'assets/char-newborn.png';
+    }
     const dotEl = document.getElementById('titleAlertDot');
     if (dotEl) {
       const hasClaimable = FAMILY_TITLES.some((t) => (t.gold > 0 || t.dia > 0) && !claimedTitleIds.has(t.id) && t.prog() >= t.target);
-      dotEl.style.display = hasClaimable ? 'inline' : 'none';
+      dotEl.style.display = hasClaimable ? 'block' : 'none';
     }
   }
-  function openTitleModal(toastMsg = '') {
+  function openTitleModal(toastMsg = '', tab = 'titles') {
     const equipped = getTitleObj(equippedTitleId);
-    const rows = FAMILY_TITLES.map((t) => {
-      const val = Math.min(t.target, Math.max(0, t.prog()));
-      const unlocked = val >= t.target;
-      const claimed = claimedTitleIds.has(t.id);
-      const isEquipped = equipped.id === t.id && unlocked;
-      const pct = Math.min(100, Math.round((val / t.target) * 100));
-      const rwText = (t.gold || t.dia) ? `🪙 +${t.gold} · 💠 +${t.dia}` : '기본 칭호';
-      let actionHtml = '';
-      if (!unlocked) {
-        actionHtml = `<span style="font-size:11.5px;color:#9b8168;font-weight:700;">${val} / ${t.target}</span>`;
-      } else if (!claimed && (t.gold > 0 || t.dia > 0)) {
-        actionHtml = `<button class="primary-pill-btn title-claim-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:linear-gradient(180deg,#ff9d42,#ea6b18);">🎁 받기</button>`;
-      } else if (isEquipped) {
-        actionHtml = `<span style="font-size:11.5px;font-weight:900;color:#2e7d32;background:#e8f5e9;padding:4px 9px;border-radius:999px;border:1px solid #a5d6a7;">착용 중</span>`;
-      } else {
-        actionHtml = `<button class="primary-pill-btn title-equip-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:#fff;color:#6d3b00;border:1.5px solid #e5b84b;box-shadow:none;">착용</button>`;
-      }
-      return `
-        <div style="background:${isEquipped ? '#fff9e6' : (unlocked ? '#fffdf7' : '#f7f1e7')};border:1.5px solid ${isEquipped ? '#e5b84b' : (unlocked ? '#e2c79d' : '#dfd2c0')};border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;">${t.label}</div>
-              <div style="font-size:12px;color:#7a5b3e;margin-top:1px;">${t.desc} · <strong style="color:#a05200;">${rwText}</strong></div>
+    const avId = isAvatarUnlocked(equippedAvatarId) ? equippedAvatarId : 'newborn';
+    const avChar = CHARACTERS[avId] || CHARACTERS.newborn;
+    const avImg = CHAR_IMG_MAP[avId] || 'assets/char-newborn.png';
+    const claimableCount = FAMILY_TITLES.filter((t) => (t.gold > 0 || t.dia > 0) && !claimedTitleIds.has(t.id) && t.prog() >= t.target).length;
+    const unlockedTitleCount = FAMILY_TITLES.filter((t) => t.prog() >= t.target).length;
+    const allChars = Object.values(CHARACTERS);
+    const unlockedAvCount = allChars.filter((c) => isAvatarUnlocked(c.id)).length;
+    const tabsHtml = `
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button class="primary-pill-btn prof-tab-btn" data-ptab="titles" style="margin:0;padding:8px;font-size:13px;${tab === 'titles' ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">🏅 칭호 (${unlockedTitleCount}/${FAMILY_TITLES.length})${claimableCount ? ` <span style="color:#ffeb3b;">●${claimableCount}</span>` : ''}</button>
+        <button class="primary-pill-btn prof-tab-btn" data-ptab="avatars" style="margin:0;padding:8px;font-size:13px;${tab === 'avatars' ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">👤 캐릭터 (${unlockedAvCount}/${allChars.length})</button>
+      </div>
+    `;
+    let bodyHtml = '';
+    if (tab === 'avatars') {
+      const cards = allChars.map((c) => {
+        const has = isAvatarUnlocked(c.id);
+        const isEq = avId === c.id;
+        const img = CHAR_IMG_MAP[c.id] || 'assets/char-newborn.png';
+        return `
+          <button class="avatar-pick-card" data-avid="${c.id}" ${has ? '' : 'disabled'} style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:2px solid ${isEq ? '#e5a922' : (has ? '#e2c79d' : '#e0d6c8')};background:${isEq ? '#fff6d6' : (has ? '#fffdf7' : '#f1ebe2')};cursor:${has ? 'pointer' : 'not-allowed'};opacity:${has ? 1 : 0.55};">
+            <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid ${isEq ? '#e5a922' : '#fff'};background:#ffeec2;box-shadow:0 2px 5px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;">
+              <img src="${img}" alt="${c.name}" style="width:100%;height:100%;object-fit:contain;${has ? '' : 'filter:grayscale(1) brightness(0.75);'}" draggable="false">
             </div>
-            <div style="flex-shrink:0;">${actionHtml}</div>
-          </div>
-          <div style="margin-top:6px;height:6px;border-radius:999px;background:#eadcc7;overflow:hidden;">
-            <div style="height:100%;width:${pct}%;background:${unlocked ? '#4caf50' : '#f2a65a'};border-radius:999px;"></div>
-          </div>
-        </div>
+            <div style="font-family:var(--font-title);font-size:11.5px;color:#4b2c1d;line-height:1.1;">${has ? c.name : '🔒 미보유'}</div>
+            <div style="font-size:10px;font-weight:800;color:${isEq ? '#b86b00' : '#8c6a4a'};">${isEq ? '장착 중' : (has ? c.rarity : '도감 등록')}</div>
+          </button>
+        `;
+      }).join('');
+      bodyHtml = `
+        <div style="font-size:12px;color:#7a5b3e;margin-bottom:8px;text-align:center;">게임에서 도감에 등록하거나 뽑기로 얻은 가족을 프로필 캐릭터로 장착할 수 있어요!</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${cards}</div>
       `;
-    }).join('');
+    } else {
+      bodyHtml = FAMILY_TITLES.map((t) => {
+        const val = Math.min(t.target, Math.max(0, t.prog()));
+        const unlocked = val >= t.target;
+        const claimed = claimedTitleIds.has(t.id);
+        const isEquipped = equipped.id === t.id && unlocked;
+        const pct = Math.min(100, Math.round((val / t.target) * 100));
+        const rwText = (t.gold || t.dia) ? `🪙 +${t.gold} · 💠 +${t.dia}` : '기본 칭호';
+        let actionHtml = '';
+        if (!unlocked) {
+          actionHtml = `<span style="font-size:11.5px;color:#9b8168;font-weight:700;">${val} / ${t.target}</span>`;
+        } else if (!claimed && (t.gold > 0 || t.dia > 0)) {
+          actionHtml = `<button class="primary-pill-btn title-claim-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:linear-gradient(180deg,#ff9d42,#ea6b18);">🎁 받기</button>`;
+        } else if (isEquipped) {
+          actionHtml = `<span style="font-size:11.5px;font-weight:900;color:#2e7d32;background:#e8f5e9;padding:4px 9px;border-radius:999px;border:1px solid #a5d6a7;">착용 중</span>`;
+        } else {
+          actionHtml = `<button class="primary-pill-btn title-equip-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:#fff;color:#6d3b00;border:1.5px solid #e5b84b;box-shadow:none;">착용</button>`;
+        }
+        return `
+          <div style="background:${isEquipped ? '#fff9e6' : (unlocked ? '#fffdf7' : '#f7f1e7')};border:1.5px solid ${isEquipped ? '#e5b84b' : (unlocked ? '#e2c79d' : '#dfd2c0')};border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;">${t.label}</div>
+                <div style="font-size:12px;color:#7a5b3e;margin-top:1px;">${t.desc} · <strong style="color:#a05200;">${rwText}</strong></div>
+              </div>
+              <div style="flex-shrink:0;">${actionHtml}</div>
+            </div>
+            <div style="margin-top:6px;height:6px;border-radius:999px;background:#eadcc7;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:${unlocked ? '#4caf50' : '#f2a65a'};border-radius:999px;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
     const toastHtml = toastMsg ? `<div style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;margin-bottom:10px;text-align:center;">${toastMsg}</div>` : '';
-    const headHtml = `<div style="background:#fff6e5;border:1.5px solid #e2c79d;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#5b3d25;text-align:center;">현재 칭호: <strong style="color:#6d3b00;">${equipped.label}</strong></div>`;
-    openModal('🏅 가족 칭호', `${toastHtml}${headHtml}<div>${rows}</div>`);
+    const headHtml = `
+      <div style="display:flex;align-items:center;gap:10px;background:#fff6e5;border:1.5px solid #e2c79d;border-radius:16px;padding:10px 12px;margin-bottom:10px;">
+        <div style="width:54px;height:54px;border-radius:50%;overflow:hidden;border:2.5px solid #fff;box-shadow:0 0 0 2px #d89b2c;background:#ffeec2;flex-shrink:0;">
+          <img src="${avImg}" alt="${avChar.name}" style="width:100%;height:100%;object-fit:contain;" draggable="false">
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:11.5px;color:#8c6a4a;font-weight:700;">현재 프로필</div>
+          <div style="font-family:var(--font-title);font-size:15.5px;color:#5b2e00;">${equipped.label}</div>
+          <div style="font-size:12px;color:#7a5b3e;">캐릭터: <strong>${avChar.name}</strong> (${avChar.rarity})</div>
+        </div>
+      </div>
+    `;
+    openModal('🏅 프로필 · 칭호', `${toastHtml}${headHtml}${tabsHtml}<div>${bodyHtml}</div>`);
+    document.querySelectorAll('.prof-tab-btn').forEach((btn) => {
+      btn.onclick = () => openTitleModal('', btn.getAttribute('data-ptab'));
+    });
+    document.querySelectorAll('.avatar-pick-card').forEach((btn) => {
+      btn.onclick = () => {
+        const aid = btn.getAttribute('data-avid');
+        if (!isAvatarUnlocked(aid)) return;
+        equippedAvatarId = aid;
+        localStorage.setItem('fcd_equipped_avatar', equippedAvatarId);
+        playSfx('merge');
+        refreshTitleBadge();
+        const ch = CHARACTERS[aid];
+        openTitleModal(`👤 프로필 캐릭터를 [${ch ? ch.name : aid}](으)로 바꿨어요!`, 'avatars');
+      };
+    });
     document.querySelectorAll('.title-claim-btn').forEach((btn) => {
       btn.onclick = () => {
         const tid = btn.getAttribute('data-tid');
@@ -3758,7 +3919,8 @@
         localStorage.setItem('fcd_equipped_title', equippedTitleId);
         playSfx('gold');
         refreshPlayerLevelBar();
-        openTitleModal(`${t.label} 달성 보상 수령! 🪙 +${t.gold} · 💠 +${t.dia} (자동 착용)`);
+        showShopBanner(`${t.label} 달성 보상! 🪙 +${t.gold} · 💠 +${t.dia}`, '🏅 칭호 획득!');
+        openTitleModal(`${t.label} 달성 보상 수령! 🪙 +${t.gold} · 💠 +${t.dia} (자동 착용)`, 'titles');
       };
     });
     document.querySelectorAll('.title-equip-btn').forEach((btn) => {
@@ -3770,13 +3932,13 @@
         localStorage.setItem('fcd_equipped_title', equippedTitleId);
         playSfx('merge');
         refreshTitleBadge();
-        openTitleModal(`${t.label} 칭호를 착용했어요!`);
+        openTitleModal(`${t.label} 칭호를 착용했어요!`, 'titles');
       };
     });
   }
   refreshTitleBadge();
   const btnStartTitleEl = document.getElementById('btnStartTitle');
-  if (btnStartTitleEl) btnStartTitleEl.onclick = () => openTitleModal();
+  if (btnStartTitleEl) btnStartTitleEl.onclick = () => openTitleModal('', 'titles');
 
   refreshGachaBadge();
   refreshDifficultyBar();
