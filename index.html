@@ -3804,11 +3804,35 @@
     { id:'sec_av_mom3',  name:'흑화 여왕 엄마', rarity:'비밀', unlockDesc:'흑화 클리어+Lv.12', img:'assets/boss-mom-3.png', prog:() => clearedDiffs.has('dark') && getPlayerLevelInfo(playerXp).lv >= 12 },
     { id:'sec_av_belly', name:'뱃살 요정',      rarity:'비밀', unlockDesc:'Lv.12 달성',        img:'assets/mon-belly.png',  prog:() => getPlayerLevelInfo(playerXp).lv >= 12 }
   ];
-  if (localStorage.getItem('fcd_profile_hard_v2') !== '1') {
+  if (localStorage.getItem('fcd_title_reward_rollback_v3') !== '1') {
+    try {
+      const prevClaimed = JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]');
+      if (Array.isArray(prevClaimed)) {
+        let clawGold = 0;
+        let clawDia = 0;
+        prevClaimed.forEach((tid) => {
+          if (tid === 'rookie') return;
+          const t = FAMILY_TITLES.find((x) => x.id === tid);
+          if (t) {
+            clawGold += Number(t.gold || 0);
+            clawDia += Number(t.dia || 0);
+          }
+        });
+        if (clawGold > 0) {
+          metaGold = Math.max(0, metaGold - clawGold);
+          localStorage.setItem('fcd_meta_gold', String(metaGold));
+        }
+        if (clawDia > 0) {
+          diamonds = Math.max(0, diamonds - clawDia);
+          localStorage.setItem('fcd_diamonds', String(diamonds));
+        }
+      }
+    } catch (e) {}
     localStorage.setItem('fcd_equipped_title', 'rookie');
     localStorage.setItem('fcd_claimed_titles', '["rookie"]');
     localStorage.setItem('fcd_equipped_avatar', 'newborn');
     localStorage.setItem('fcd_profile_hard_v2', '1');
+    localStorage.setItem('fcd_title_reward_rollback_v3', '1');
   }
   let equippedTitleId = localStorage.getItem('fcd_equipped_title') || 'rookie';
   let claimedTitleIds = new Set(JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]'));
