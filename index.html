@@ -3779,7 +3779,30 @@
     { id:'art_50',   label:'🏛️ 유물 대백과',        desc:'유물 50종 수집',                  target:50,  gold:420, dia:42, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
     { id:'lv_4',     label:'🎯 실력 상승 중',       desc:'플레이어 Lv.4 달성',              target:4,   gold:95,  dia:9,  prog:() => getPlayerLevelInfo(playerXp).lv },
     { id:'lv_8',     label:'🦁 우리집 기둥',        desc:'플레이어 Lv.8 달성',              target:8,   gold:220, dia:22, prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'dia_100',  label:'💎 다이아 부호',        desc:'현재 다이아 100개 이상 보유',     target:100, gold:150, dia:10, prog:() => diamonds }
+    { id:'dia_100',  label:'💎 다이아 부호',        desc:'현재 다이아 100개 이상 보유',     target:100, gold:150, dia:10, prog:() => diamonds },
+    // 비밀 칭호 10종 (달성 전까지 이름·조건 모두 숨김)
+    { id:'sec_t1',   label:'🤫 비밀의 시작',        desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { try { return JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count >= 1 ? 1 : 0; } catch(e) { return 0; } } },
+    { id:'sec_t2',   label:'🌙 올빼미 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { const h = new Date().getHours(); return (h >= 22 || h < 5) ? 1 : 0; } },
+    { id:'sec_t3',   label:'☀️ 아침형 가족',        desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { const h = new Date().getHours(); return (h >= 5 && h < 9) ? 1 : 0; } },
+    { id:'sec_t4',   label:'💎 보석 수집광',        desc:'숨겨진 비밀 조건',                target:200, gold:180, dia:18, secret:true, prog:() => diamonds },
+    { id:'sec_t5',   label:'🪙 만수르 꿈나무',      desc:'숨겨진 비밀 조건',                target:5000, gold:250, dia:25, secret:true, prog:() => metaGold },
+    { id:'sec_t6',   label:'🧬 유전학 박사',        desc:'숨겨진 비밀 조건',                target:22,  gold:300, dia:30, secret:true, prog:() => dexUnlocked.size },
+    { id:'sec_t7',   label:'🏺 고대 유물 탐험가',   desc:'숨겨진 비밀 조건',                target:55,  gold:500, dia:50, secret:true, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'sec_t8',   label:'⚔️ 쌍신화 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:400, dia:40, secret:true, prog:() => (dexUnlocked.has('myth_mom') && dexUnlocked.has('myth_dad')) ? 1 : 0 },
+    { id:'sec_t9',   label:'👑 진정한 마스터',      desc:'숨겨진 비밀 조건',                target:1,   gold:1000, dia:100, secret:true, prog:() => (clearedDiffs.has('normal') && clearedDiffs.has('hard') && clearedDiffs.has('dark')) ? 1 : 0 },
+    { id:'sec_t10',  label:'🎉 개근 수호자',        desc:'숨겨진 비밀 조건',                target:7,   gold:300, dia:30, secret:true, prog:() => { try { return Number(JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count || 0); } catch(e) { return 0; } } }
+  ];
+  const SECRET_AVATARS = [
+    { id:'sec_av_w10',   name:'숙제 대왕',      rarity:'비밀', img:'assets/boss_w10.png',   prog:() => bestClearedWave >= 10 },
+    { id:'sec_av_w20',   name:'전기요금 괴물',  rarity:'비밀', img:'assets/boss_w20.png',   prog:() => bestClearedWave >= 20 },
+    { id:'sec_av_w30',   name:'야근 부장',      rarity:'비밀', img:'assets/boss_w30.png',   prog:() => bestClearedWave >= 30 },
+    { id:'sec_av_w40',   name:'집안일 대왕',    rarity:'비밀', img:'assets/boss_w40.png',   prog:() => bestClearedWave >= 40 },
+    { id:'sec_av_w45',   name:'잔소리 마왕',    rarity:'비밀', img:'assets/boss_w45.png',   prog:() => bestClearedWave >= 45 },
+    { id:'sec_av_w50',   name:'최종 보스',      rarity:'비밀', img:'assets/boss_w50.png',   prog:() => bestClearedWave >= 50 },
+    { id:'sec_av_mom1',  name:'삐진 엄마',      rarity:'비밀', img:'assets/boss-mom-1.png', prog:() => clearedDiffs.has('normal') },
+    { id:'sec_av_mom2',  name:'분노한 엄마',    rarity:'비밀', img:'assets/boss-mom-2.png', prog:() => clearedDiffs.has('hard') },
+    { id:'sec_av_mom3',  name:'흑화 여왕 엄마', rarity:'비밀', img:'assets/boss-mom-3.png', prog:() => clearedDiffs.has('dark') },
+    { id:'sec_av_belly', name:'뱃살 요정',      rarity:'비밀', img:'assets/mon-belly.png',  prog:() => getPlayerLevelInfo(playerXp).lv >= 6 }
   ];
   let equippedTitleId = localStorage.getItem('fcd_equipped_title') || 'rookie';
   let claimedTitleIds = new Set(JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]'));
@@ -3787,9 +3810,14 @@
   function getTitleObj(id) {
     return FAMILY_TITLES.find((t) => t.id === id) || FAMILY_TITLES[0];
   }
+  function getAvatarInfo(charId) {
+    const sec = SECRET_AVATARS.find((s) => s.id === charId);
+    if (sec) return { id: sec.id, name: sec.name, rarity: sec.rarity, img: sec.img, secret: true, unlocked: !!sec.prog() };
+    const ch = CHARACTERS[charId] || CHARACTERS.newborn;
+    return { id: ch.id, name: ch.name, rarity: ch.rarity, img: CHAR_IMG_MAP[ch.id] || 'assets/char-newborn.png', secret: false, unlocked: (ch.id === 'newborn' || dexUnlocked.has(ch.id) || (charLevels[ch.id] || 0) > 0) };
+  }
   function isAvatarUnlocked(charId) {
-    if (charId === 'newborn') return true;
-    return dexUnlocked.has(charId) || (charLevels[charId] || 0) > 0;
+    return getAvatarInfo(charId).unlocked;
   }
   function refreshTitleBadge() {
     const cur = getTitleObj(equippedTitleId);
@@ -3799,8 +3827,8 @@
     if (txtEl) txtEl.textContent = display.label;
     const imgEl = document.getElementById('startProfileImg');
     if (imgEl) {
-      const avId = isAvatarUnlocked(equippedAvatarId) ? equippedAvatarId : 'newborn';
-      imgEl.src = CHAR_IMG_MAP[avId] || 'assets/char-newborn.png';
+      const avInfo = getAvatarInfo(equippedAvatarId);
+      imgEl.src = avInfo.unlocked ? avInfo.img : 'assets/char-newborn.png';
     }
     const dotEl = document.getElementById('titleAlertDot');
     if (dotEl) {
@@ -3810,22 +3838,24 @@
   }
   function openTitleModal(toastMsg = '', tab = 'titles') {
     const equipped = getTitleObj(equippedTitleId);
-    const avId = isAvatarUnlocked(equippedAvatarId) ? equippedAvatarId : 'newborn';
-    const avChar = CHARACTERS[avId] || CHARACTERS.newborn;
-    const avImg = CHAR_IMG_MAP[avId] || 'assets/char-newborn.png';
+    const avInfo = getAvatarInfo(equippedAvatarId);
+    const avId = avInfo.unlocked ? avInfo.id : 'newborn';
+    const avChar = avInfo.unlocked ? avInfo : getAvatarInfo('newborn');
+    const avImg = avChar.img;
     const claimableCount = FAMILY_TITLES.filter((t) => (t.gold > 0 || t.dia > 0) && !claimedTitleIds.has(t.id) && t.prog() >= t.target).length;
     const unlockedTitleCount = FAMILY_TITLES.filter((t) => t.prog() >= t.target).length;
     const allChars = Object.values(CHARACTERS);
-    const unlockedAvCount = allChars.filter((c) => isAvatarUnlocked(c.id)).length;
+    const totalAvCount = allChars.length + SECRET_AVATARS.length;
+    const unlockedAvCount = allChars.filter((c) => isAvatarUnlocked(c.id)).length + SECRET_AVATARS.filter((s) => s.prog()).length;
     const tabsHtml = `
       <div style="display:flex;gap:6px;margin-bottom:10px;">
         <button class="primary-pill-btn prof-tab-btn" data-ptab="titles" style="margin:0;padding:8px;font-size:13px;${tab === 'titles' ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">🏅 칭호 (${unlockedTitleCount}/${FAMILY_TITLES.length})${claimableCount ? ` <span style="color:#ffeb3b;">●${claimableCount}</span>` : ''}</button>
-        <button class="primary-pill-btn prof-tab-btn" data-ptab="avatars" style="margin:0;padding:8px;font-size:13px;${tab === 'avatars' ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">👤 캐릭터 (${unlockedAvCount}/${allChars.length})</button>
+        <button class="primary-pill-btn prof-tab-btn" data-ptab="avatars" style="margin:0;padding:8px;font-size:13px;${tab === 'avatars' ? '' : 'background:#efe3d3;color:#6b4c30;box-shadow:none;'}">👤 캐릭터 (${unlockedAvCount}/${totalAvCount})</button>
       </div>
     `;
     let bodyHtml = '';
     if (tab === 'avatars') {
-      const cards = allChars.map((c) => {
+      const normalCards = allChars.map((c) => {
         const has = isAvatarUnlocked(c.id);
         const isEq = avId === c.id;
         const img = CHAR_IMG_MAP[c.id] || 'assets/char-newborn.png';
@@ -3839,9 +3869,24 @@
           </button>
         `;
       }).join('');
+      const secretCards = SECRET_AVATARS.map((s) => {
+        const has = !!s.prog();
+        const isEq = avId === s.id;
+        return `
+          <button class="avatar-pick-card" data-avid="${s.id}" ${has ? '' : 'disabled'} style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:2px solid ${isEq ? '#9c27b0' : (has ? '#ce93d8' : '#d6cadc')};background:${isEq ? '#f3e5f5' : (has ? '#fdf7ff' : '#eee9f2')};cursor:${has ? 'pointer' : 'not-allowed'};opacity:${has ? 1 : 0.72};">
+            <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid ${isEq ? '#9c27b0' : '#fff'};background:${has ? '#f3e5f5' : '#cfc2d8'};box-shadow:0 2px 5px rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;">
+              ${has ? `<img src="${s.img}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain;" draggable="false">` : `<span style="font-size:22px;">🤫</span>`}
+            </div>
+            <div style="font-family:var(--font-title);font-size:11.5px;color:${has ? '#4a148c' : '#6c5a78'};line-height:1.1;">${has ? s.name : '🔒 ???'}</div>
+            <div style="font-size:10px;font-weight:800;color:${isEq ? '#7b1fa2' : '#8e6ca3'};">${isEq ? '장착 중' : (has ? '비밀 해금!' : '비밀 캐릭터')}</div>
+          </button>
+        `;
+      }).join('');
       bodyHtml = `
         <div style="font-size:12px;color:#7a5b3e;margin-bottom:8px;text-align:center;">게임에서 도감에 등록하거나 뽑기로 얻은 가족을 프로필 캐릭터로 장착할 수 있어요!</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${cards}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${normalCards}</div>
+        <div style="margin:12px 0 6px;font-family:var(--font-title);font-size:13.5px;color:#6a1b9a;text-align:left;">🤫 비밀 캐릭터 (10종)</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${secretCards}</div>
       `;
     } else {
       bodyHtml = FAMILY_TITLES.map((t) => {
@@ -3850,10 +3895,13 @@
         const claimed = claimedTitleIds.has(t.id);
         const isEquipped = equipped.id === t.id && unlocked;
         const pct = Math.min(100, Math.round((val / t.target) * 100));
+        const isHidden = !!t.secret && !unlocked;
         const rwText = (t.gold || t.dia) ? `🪙 +${t.gold} · 💠 +${t.dia}` : '기본 칭호';
         let actionHtml = '';
         if (!unlocked) {
-          actionHtml = `<span style="font-size:11.5px;color:#9b8168;font-weight:700;">${val} / ${t.target}</span>`;
+          actionHtml = isHidden
+            ? `<span style="font-size:11.5px;color:#8e6ca3;font-weight:800;">비밀</span>`
+            : `<span style="font-size:11.5px;color:#9b8168;font-weight:700;">${val} / ${t.target}</span>`;
         } else if (!claimed && (t.gold > 0 || t.dia > 0)) {
           actionHtml = `<button class="primary-pill-btn title-claim-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:linear-gradient(180deg,#ff9d42,#ea6b18);">🎁 받기</button>`;
         } else if (isEquipped) {
@@ -3862,17 +3910,15 @@
           actionHtml = `<button class="primary-pill-btn title-equip-btn" data-tid="${t.id}" style="margin:0;padding:6px 11px;font-size:12px;background:#fff;color:#6d3b00;border:1.5px solid #e5b84b;box-shadow:none;">착용</button>`;
         }
         return `
-          <div style="background:${isEquipped ? '#fff9e6' : (unlocked ? '#fffdf7' : '#f7f1e7')};border:1.5px solid ${isEquipped ? '#e5b84b' : (unlocked ? '#e2c79d' : '#dfd2c0')};border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;">
+          <div style="background:${isEquipped ? '#fff9e6' : (isHidden ? '#f3edf7' : (unlocked ? '#fffdf7' : '#f7f1e7'))};border:1.5px solid ${isEquipped ? '#e5b84b' : (isHidden ? '#cfbadc' : (unlocked ? '#e2c79d' : '#dfd2c0'))};border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div>
-                <div style="font-family:var(--font-title);font-size:14.5px;color:#4b2c1d;">${t.label}</div>
-                <div style="font-size:12px;color:#7a5b3e;margin-top:1px;">${t.desc} · <strong style="color:#a05200;">${rwText}</strong></div>
+                <div style="font-family:var(--font-title);font-size:14.5px;color:${isHidden ? '#6a4b7d' : '#4b2c1d'};">${isHidden ? '🔒 ??? (비밀 칭호)' : (t.secret ? `${t.label} <span style="font-size:10.5px;color:#8e24aa;">비밀</span>` : t.label)}</div>
+                <div style="font-size:12px;color:${isHidden ? '#8e6ca3' : '#7a5b3e'};margin-top:1px;">${isHidden ? '조건은 비밀이에요 🤫' : `${t.desc} · <strong style="color:#a05200;">${rwText}</strong>`}</div>
               </div>
               <div style="flex-shrink:0;">${actionHtml}</div>
             </div>
-            <div style="margin-top:6px;height:6px;border-radius:999px;background:#eadcc7;overflow:hidden;">
-              <div style="height:100%;width:${pct}%;background:${unlocked ? '#4caf50' : '#f2a65a'};border-radius:999px;"></div>
-            </div>
+            ${isHidden ? '' : `<div style="margin-top:6px;height:6px;border-radius:999px;background:#eadcc7;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${unlocked ? '#4caf50' : '#f2a65a'};border-radius:999px;"></div></div>`}
           </div>
         `;
       }).join('');
@@ -3897,13 +3943,14 @@
     document.querySelectorAll('.avatar-pick-card').forEach((btn) => {
       btn.onclick = () => {
         const aid = btn.getAttribute('data-avid');
-        if (!isAvatarUnlocked(aid)) return;
+        const info = getAvatarInfo(aid);
+        if (!info.unlocked) return;
         equippedAvatarId = aid;
         localStorage.setItem('fcd_equipped_avatar', equippedAvatarId);
         playSfx('merge');
         refreshTitleBadge();
-        const ch = CHARACTERS[aid];
-        openTitleModal(`👤 프로필 캐릭터를 [${ch ? ch.name : aid}](으)로 바꿨어요!`, 'avatars');
+        showShopBanner(`👤 [${info.name}] 프로필 장착!`, info.secret ? '🤫 비밀 캐릭터 장착!' : '👤 프로필 변경!');
+        openTitleModal(`👤 프로필 캐릭터를 [${info.name}](으)로 바꿨어요!`, 'avatars');
       };
     });
     document.querySelectorAll('.title-claim-btn').forEach((btn) => {
