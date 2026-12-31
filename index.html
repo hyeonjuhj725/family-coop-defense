@@ -3723,98 +3723,115 @@
   }
 
   const FAMILY_TITLES = [
-    // 기본 · 성장 단계
+    // 기본 · 성장 단계 (하드코어 밸런스)
     { id:'rookie',   label:'🌱 새내기 수호자',      desc:'가족협동디펜스 시작!',            target:1,   gold:0,   dia:0,  prog:() => 1 },
-    { id:'wave_5',   label:'🧤 먼지 털이 신입',     desc:'최고 웨이브 5W 돌파',             target:5,   gold:30,  dia:3,  prog:() => bestClearedWave },
-    { id:'wave_10',  label:'🧹 청소 반장',          desc:'최고 웨이브 10W 돌파',            target:10,  gold:50,  dia:5,  prog:() => bestClearedWave },
-    { id:'wave_20',  label:'🧺 빨래 정리 달인',     desc:'최고 웨이브 20W 돌파',            target:20,  gold:80,  dia:8,  prog:() => bestClearedWave },
-    { id:'wave_25',  label:'⚔️ 우리집 용사',        desc:'최고 웨이브 25W 돌파',            target:25,  gold:100, dia:10, prog:() => bestClearedWave },
-    { id:'wave_35',  label:'🔥 집안일 해결사',      desc:'최고 웨이브 35W 돌파',            target:35,  gold:140, dia:14, prog:() => bestClearedWave },
-    { id:'wave_45',  label:'⚡ 막바지 돌격대장',    desc:'최고 웨이브 45W 돌파',            target:45,  gold:180, dia:18, prog:() => bestClearedWave },
-    { id:'wave_50',  label:'🛡️ 일반 정복자',        desc:'일반 50W 클리어 달성',            target:50,  gold:220, dia:22, prog:() => bestClearedWave },
-    { id:'wave_75',  label:'🏆 어려움 도전자',      desc:'최고 웨이브 75W 돌파',            target:75,  gold:300, dia:30, prog:() => bestClearedWave },
-    { id:'wave_100', label:'👑 어려움 정복자',      desc:'어려움 100W 클리어 달성',         target:100, gold:400, dia:40, prog:() => bestClearedWave },
-    { id:'wave_125', label:'🌑 어둠의 맞수',        desc:'최고 웨이브 125W 돌파',           target:125, gold:500, dia:50, prog:() => bestClearedWave },
-    { id:'wave_150', label:'😈 흑화 완전 정복',     desc:'흑화 150W 올클리어!',             target:150, gold:800, dia:80, prog:() => bestClearedWave },
+    { id:'wave_5',   label:'🧤 먼지 털이 신입',     desc:'최고 웨이브 20W 돌파',            target:20,  gold:30,  dia:3,  prog:() => bestClearedWave },
+    { id:'wave_10',  label:'🧹 청소 반장',          desc:'최고 웨이브 30W 돌파',            target:30,  gold:50,  dia:5,  prog:() => bestClearedWave },
+    { id:'wave_20',  label:'🧺 빨래 정리 달인',     desc:'최고 웨이브 40W 돌파',            target:40,  gold:80,  dia:8,  prog:() => bestClearedWave },
+    { id:'wave_25',  label:'⚔️ 우리집 용사',        desc:'최고 웨이브 50W 돌파',            target:50,  gold:100, dia:10, prog:() => bestClearedWave },
+    { id:'wave_35',  label:'🔥 집안일 해결사',      desc:'최고 웨이브 65W 돌파',            target:65,  gold:140, dia:14, prog:() => bestClearedWave },
+    { id:'wave_45',  label:'⚡ 막바지 돌격대장',    desc:'최고 웨이브 80W 돌파',            target:80,  gold:180, dia:18, prog:() => bestClearedWave },
+    { id:'wave_50',  label:'🛡️ 일반 정복자',        desc:'일반 50W 클리어 + Lv.4',          target:1,   gold:220, dia:22, prog:() => (bestClearedWave >= 50 && getPlayerLevelInfo(playerXp).lv >= 4) ? 1 : 0 },
+    { id:'wave_75',  label:'🏆 어려움 도전자',      desc:'최고 웨이브 95W 돌파',            target:95,  gold:300, dia:30, prog:() => bestClearedWave },
+    { id:'wave_100', label:'👑 어려움 정복자',      desc:'어려움 100W 클리어 + Lv.7',       target:1,   gold:400, dia:40, prog:() => (bestClearedWave >= 100 && getPlayerLevelInfo(playerXp).lv >= 7) ? 1 : 0 },
+    { id:'wave_125', label:'🌑 어둠의 맞수',        desc:'최고 웨이브 130W 돌파',           target:130, gold:500, dia:50, prog:() => bestClearedWave },
+    { id:'wave_150', label:'😈 흑화 완전 정복',     desc:'흑화 150W 올클리어 + Lv.12',      target:1,   gold:800, dia:80, prog:() => (bestClearedWave >= 150 && getPlayerLevelInfo(playerXp).lv >= 12) ? 1 : 0 },
     // 난이도 클리어
-    { id:'clr_norm', label:'😊 평화로운 저녁',      desc:'일반 난이도 승리',                target:1,   gold:120, dia:12, prog:() => clearedDiffs.has('normal') ? 1 : 0 },
-    { id:'clr_hard', label:'🍗 치킨 파티 주인공',   desc:'어려움 난이도 승리',              target:1,   gold:250, dia:25, prog:() => clearedDiffs.has('hard') ? 1 : 0 },
-    { id:'clr_dark', label:'👼 수호신의 축복',      desc:'흑화 난이도 승리',                target:1,   gold:500, dia:50, prog:() => clearedDiffs.has('dark') ? 1 : 0 },
+    { id:'clr_norm', label:'😊 평화로운 저녁',      desc:'일반 난이도 승리 + Lv.5',         target:1,   gold:120, dia:12, prog:() => (clearedDiffs.has('normal') && getPlayerLevelInfo(playerXp).lv >= 5) ? 1 : 0 },
+    { id:'clr_hard', label:'🍗 치킨 파티 주인공',   desc:'어려움 난이도 승리 + Lv.8',       target:1,   gold:250, dia:25, prog:() => (clearedDiffs.has('hard') && getPlayerLevelInfo(playerXp).lv >= 8) ? 1 : 0 },
+    { id:'clr_dark', label:'👼 수호신의 축복',      desc:'흑화 난이도 승리 + Lv.12',        target:1,   gold:500, dia:50, prog:() => (clearedDiffs.has('dark') && getPlayerLevelInfo(playerXp).lv >= 12) ? 1 : 0 },
     // 가족 도감
-    { id:'dex_4',    label:'👶 북적이는 거실',      desc:'가족 도감 4종 수집',              target:4,   gold:30,  dia:3,  prog:() => dexUnlocked.size },
-    { id:'dex_8',    label:'👨‍👩‍👧 다정한 대가족',    desc:'가족 도감 8종 수집',              target:8,   gold:60,  dia:6,  prog:() => dexUnlocked.size },
-    { id:'dex_12',   label:'🎂 명절 잔칫집',        desc:'가족 도감 12종 수집',             target:12,  gold:110, dia:11, prog:() => dexUnlocked.size },
-    { id:'dex_15',   label:'🏠 마을의 유명 가족',   desc:'가족 도감 15종 수집',             target:15,  gold:150, dia:15, prog:() => dexUnlocked.size },
-    { id:'dex_20',   label:'🎊 전설의 가문',        desc:'가족 도감 20종 수집',             target:20,  gold:240, dia:24, prog:() => dexUnlocked.size },
+    { id:'dex_4',    label:'👶 북적이는 거실',      desc:'가족 도감 10종 수집',             target:10,  gold:30,  dia:3,  prog:() => dexUnlocked.size },
+    { id:'dex_8',    label:'👨‍👩‍👧 다정한 대가족',    desc:'가족 도감 14종 수집',             target:14,  gold:60,  dia:6,  prog:() => dexUnlocked.size },
+    { id:'dex_12',   label:'🎂 명절 잔칫집',        desc:'가족 도감 17종 수집',             target:17,  gold:110, dia:11, prog:() => dexUnlocked.size },
+    { id:'dex_15',   label:'🏠 마을의 유명 가족',   desc:'가족 도감 19종 수집',             target:19,  gold:150, dia:15, prog:() => dexUnlocked.size },
+    { id:'dex_20',   label:'🎊 전설의 가문',        desc:'가족 도감 22종 수집',             target:22,  gold:240, dia:24, prog:() => dexUnlocked.size },
     { id:'dex_24',   label:'🌈 완벽한 대가족',      desc:'가족 도감 24종 올컬렉트!',        target:24,  gold:400, dia:40, prog:() => dexUnlocked.size },
     // 유물 수집
-    { id:'art_5',    label:'🔎 반짝이 수집가',      desc:'유물 5종 수집',                   target:5,   gold:40,  dia:4,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_10',   label:'🎁 보물 상자 단골',     desc:'유물 10종 수집',                  target:10,  gold:80,  dia:8,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_20',   label:'🏺 박물관 관장님',      desc:'유물 20종 수집',                  target:20,  gold:140, dia:14, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_25',   label:'💎 황금 수집가',        desc:'유물 25종 수집',                  target:25,  gold:180, dia:18, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_40',   label:'👑 왕실 보물지기',      desc:'유물 40종 수집',                  target:40,  gold:320, dia:32, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_5',    label:'🔎 반짝이 수집가',      desc:'유물 15종 수집',                  target:15,  gold:40,  dia:4,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_10',   label:'🎁 보물 상자 단골',     desc:'유물 22종 수집',                  target:22,  gold:80,  dia:8,  prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_20',   label:'🏺 박물관 관장님',      desc:'유물 30종 수집',                  target:30,  gold:140, dia:14, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_25',   label:'💎 황금 수집가',        desc:'유물 40종 수집',                  target:40,  gold:180, dia:18, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_40',   label:'👑 왕실 보물지기',      desc:'유물 52종 수집',                  target:52,  gold:320, dia:32, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
     // 플레이어 레벨
-    { id:'lv_2',     label:'✨ 성실한 새싹',        desc:'플레이어 Lv.2 달성',              target:2,   gold:40,  dia:4,  prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_3',     label:'⭐ 든든한 조력자',      desc:'플레이어 Lv.3 달성',              target:3,   gold:70,  dia:7,  prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_5',     label:'🔮 룬 마스터 입문',     desc:'플레이어 Lv.5 달성 (룬 해금)',    target:5,   gold:120, dia:12, prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_7',     label:'🌟 베테랑 사령관',      desc:'플레이어 Lv.7 달성',              target:7,   gold:180, dia:18, prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_10',    label:'🌠 전설의 지휘관',      desc:'플레이어 Lv.10 달성',             target:10,  gold:300, dia:30, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_2',     label:'✨ 성실한 새싹',        desc:'플레이어 Lv.4 달성',              target:4,   gold:40,  dia:4,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_3',     label:'⭐ 든든한 조력자',      desc:'플레이어 Lv.6 달성',              target:6,   gold:70,  dia:7,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_5',     label:'🔮 룬 마스터 입문',     desc:'플레이어 Lv.8 달성',              target:8,   gold:120, dia:12, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_7',     label:'🌟 베테랑 사령관',      desc:'플레이어 Lv.11 달성',             target:11,  gold:180, dia:18, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_10',    label:'🌠 전설의 지휘관',      desc:'플레이어 Lv.15 달성',             target:15,  gold:300, dia:30, prog:() => getPlayerLevelInfo(playerXp).lv },
     // 재화 & 전용 유물 & 등급
-    { id:'dia_50',   label:'💠 다이아 저금왕',      desc:'현재 다이아 50개 이상 보유',      target:50,  gold:80,  dia:5,  prog:() => diamonds },
-    { id:'gold_1k',  label:'🪙 골드 부자',          desc:'현재 유물 골드 1,000 이상 보유',  target:1000, gold:100, dia:10, prog:() => metaGold },
-    { id:'excl_1',   label:'🗡️ 전용 유물 주인',     desc:'전용 유물 1종 이상 획득',         target:1,   gold:120, dia:12, prog:() => ARTIFACTS.filter((a) => a.rarity === '전용' && (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'myth_dex', label:'🦄 신화 목격자',        desc:'신화 등급 가족 도감 등록',        target:1,   gold:200, dia:20, prog:() => (dexUnlocked.has('myth_mom') || dexUnlocked.has('myth_dad')) ? 1 : 0 },
-    { id:'leg_dex',  label:'💫 전설의 동반자',      desc:'전설 등급 가족 도감 등록',        target:1,   gold:150, dia:15, prog:() => (dexUnlocked.has('super_mom') || dexUnlocked.has('super_dad')) ? 1 : 0 },
-    // 50종 확장 (추가 14종)
-    { id:'wave_15',  label:'🧼 설거지 킬러',        desc:'최고 웨이브 15W 돌파',            target:15,  gold:65,  dia:6,  prog:() => bestClearedWave },
-    { id:'wave_30',  label:'🌪️ 청소기 폭주족',      desc:'최고 웨이브 30W 돌파',            target:30,  gold:120, dia:12, prog:() => bestClearedWave },
-    { id:'wave_60',  label:'🔥 매운맛 입문자',      desc:'최고 웨이브 60W 돌파',            target:60,  gold:260, dia:26, prog:() => bestClearedWave },
-    { id:'wave_90',  label:'⚔️ 백전노장 수호자',    desc:'최고 웨이브 90W 돌파',            target:90,  gold:360, dia:36, prog:() => bestClearedWave },
-    { id:'wave_110', label:'🌙 밤하늘 방패',        desc:'최고 웨이브 110W 돌파',           target:110, gold:440, dia:44, prog:() => bestClearedWave },
-    { id:'wave_140', label:'👹 최후의 결전 직전',   desc:'최고 웨이브 140W 돌파',           target:140, gold:620, dia:62, prog:() => bestClearedWave },
-    { id:'dex_10',   label:'📸 가족사진 한가득',    desc:'가족 도감 10종 수집',             target:10,  gold:90,  dia:9,  prog:() => dexUnlocked.size },
-    { id:'dex_18',   label:'🏘️ 동네 인싸 가족',     desc:'가족 도감 18종 수집',             target:18,  gold:190, dia:19, prog:() => dexUnlocked.size },
-    { id:'art_15',   label:'🧰 알짜 유물 수집가',   desc:'유물 15종 수집',                  target:15,  gold:110, dia:11, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_30',   label:'💍 빛나는 컬렉터',      desc:'유물 30종 수집',                  target:30,  gold:240, dia:24, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'art_50',   label:'🏛️ 유물 대백과',        desc:'유물 50종 수집',                  target:50,  gold:420, dia:42, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'lv_4',     label:'🎯 실력 상승 중',       desc:'플레이어 Lv.4 달성',              target:4,   gold:95,  dia:9,  prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'lv_8',     label:'🦁 우리집 기둥',        desc:'플레이어 Lv.8 달성',              target:8,   gold:220, dia:22, prog:() => getPlayerLevelInfo(playerXp).lv },
-    { id:'dia_100',  label:'💎 다이아 부호',        desc:'현재 다이아 100개 이상 보유',     target:100, gold:150, dia:10, prog:() => diamonds },
-    // 비밀 칭호 10종 (달성 전까지 이름·조건 모두 숨김)
-    { id:'sec_t1',   label:'🤫 비밀의 시작',        desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { try { return JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count >= 1 ? 1 : 0; } catch(e) { return 0; } } },
-    { id:'sec_t2',   label:'🌙 올빼미 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { const h = new Date().getHours(); return (h >= 22 || h < 5) ? 1 : 0; } },
-    { id:'sec_t3',   label:'☀️ 아침형 가족',        desc:'숨겨진 비밀 조건',                target:1,   gold:100, dia:10, secret:true, prog:() => { const h = new Date().getHours(); return (h >= 5 && h < 9) ? 1 : 0; } },
-    { id:'sec_t4',   label:'💎 보석 수집광',        desc:'숨겨진 비밀 조건',                target:200, gold:180, dia:18, secret:true, prog:() => diamonds },
-    { id:'sec_t5',   label:'🪙 만수르 꿈나무',      desc:'숨겨진 비밀 조건',                target:5000, gold:250, dia:25, secret:true, prog:() => metaGold },
-    { id:'sec_t6',   label:'🧬 유전학 박사',        desc:'숨겨진 비밀 조건',                target:22,  gold:300, dia:30, secret:true, prog:() => dexUnlocked.size },
-    { id:'sec_t7',   label:'🏺 고대 유물 탐험가',   desc:'숨겨진 비밀 조건',                target:55,  gold:500, dia:50, secret:true, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
-    { id:'sec_t8',   label:'⚔️ 쌍신화 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:400, dia:40, secret:true, prog:() => (dexUnlocked.has('myth_mom') && dexUnlocked.has('myth_dad')) ? 1 : 0 },
-    { id:'sec_t9',   label:'👑 진정한 마스터',      desc:'숨겨진 비밀 조건',                target:1,   gold:1000, dia:100, secret:true, prog:() => (clearedDiffs.has('normal') && clearedDiffs.has('hard') && clearedDiffs.has('dark')) ? 1 : 0 },
-    { id:'sec_t10',  label:'🎉 개근 수호자',        desc:'숨겨진 비밀 조건',                target:7,   gold:300, dia:30, secret:true, prog:() => { try { return Number(JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count || 0); } catch(e) { return 0; } } }
+    { id:'dia_50',   label:'💠 다이아 저금왕',      desc:'현재 다이아 300개 이상 보유',     target:300, gold:80,  dia:5,  prog:() => diamonds },
+    { id:'gold_1k',  label:'🪙 골드 부자',          desc:'현재 유물 골드 5,000 이상 보유',  target:5000, gold:100, dia:10, prog:() => metaGold },
+    { id:'excl_1',   label:'🗡️ 전용 유물 주인',     desc:'전용 유물 4종 이상 획득',         target:4,   gold:120, dia:12, prog:() => ARTIFACTS.filter((a) => a.rarity === '전용' && (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'myth_dex', label:'🦄 신화 목격자',        desc:'신화 등급 가족 도감 + Lv.8',      target:1,   gold:200, dia:20, prog:() => ((dexUnlocked.has('myth_mom') || dexUnlocked.has('myth_dad')) && getPlayerLevelInfo(playerXp).lv >= 8) ? 1 : 0 },
+    { id:'leg_dex',  label:'💫 전설의 동반자',      desc:'전설 등급 가족 둘 다 도감 등록',  target:1,   gold:150, dia:15, prog:() => (dexUnlocked.has('super_mom') && dexUnlocked.has('super_dad')) ? 1 : 0 },
+    // 50종 확장 (추가 14종, 하드코어)
+    { id:'wave_15',  label:'🧼 설거지 킬러',        desc:'최고 웨이브 35W 돌파',            target:35,  gold:65,  dia:6,  prog:() => bestClearedWave },
+    { id:'wave_30',  label:'🌪️ 청소기 폭주족',      desc:'최고 웨이브 55W 돌파',            target:55,  gold:120, dia:12, prog:() => bestClearedWave },
+    { id:'wave_60',  label:'🔥 매운맛 입문자',      desc:'최고 웨이브 75W 돌파',            target:75,  gold:260, dia:26, prog:() => bestClearedWave },
+    { id:'wave_90',  label:'⚔️ 백전노장 수호자',    desc:'최고 웨이브 115W 돌파',           target:115, gold:360, dia:36, prog:() => bestClearedWave },
+    { id:'wave_110', label:'🌙 밤하늘 방패',        desc:'최고 웨이브 135W 돌파',           target:135, gold:440, dia:44, prog:() => bestClearedWave },
+    { id:'wave_140', label:'👹 최후의 결전 직전',   desc:'최고 웨이브 148W 돌파',           target:148, gold:620, dia:62, prog:() => bestClearedWave },
+    { id:'dex_10',   label:'📸 가족사진 한가득',    desc:'가족 도감 16종 수집',             target:16,  gold:90,  dia:9,  prog:() => dexUnlocked.size },
+    { id:'dex_18',   label:'🏘️ 동네 인싸 가족',     desc:'가족 도감 21종 수집',             target:21,  gold:190, dia:19, prog:() => dexUnlocked.size },
+    { id:'art_15',   label:'🧰 알짜 유물 수집가',   desc:'유물 28종 수집',                  target:28,  gold:110, dia:11, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_30',   label:'💍 빛나는 컬렉터',      desc:'유물 45종 수집',                  target:45,  gold:240, dia:24, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'art_50',   label:'🏛️ 유물 대백과',        desc:'유물 60종 수집',                  target:60,  gold:420, dia:42, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'lv_4',     label:'🎯 실력 상승 중',       desc:'플레이어 Lv.9 달성',              target:9,   gold:95,  dia:9,  prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'lv_8',     label:'🦁 우리집 기둥',        desc:'플레이어 Lv.13 달성',             target:13,  gold:220, dia:22, prog:() => getPlayerLevelInfo(playerXp).lv },
+    { id:'dia_100',  label:'💎 다이아 부호',        desc:'현재 다이아 700개 이상 보유',     target:700, gold:150, dia:10, prog:() => diamonds },
+    // 비밀 칭호 10종 (달성 전까지 이름·조건 모두 숨김, 하드코어)
+    { id:'sec_t1',   label:'🤫 비밀의 시작',        desc:'숨겨진 비밀 조건',                target:14,  gold:150, dia:15, secret:true, prog:() => { try { return Number(JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count || 0); } catch(e) { return 0; } } },
+    { id:'sec_t2',   label:'🌙 올빼미 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:150, dia:15, secret:true, prog:() => { const h = new Date().getHours(); return ((h >= 2 && h < 4) && getPlayerLevelInfo(playerXp).lv >= 5) ? 1 : 0; } },
+    { id:'sec_t3',   label:'☀️ 아침형 가족',        desc:'숨겨진 비밀 조건',                target:1,   gold:150, dia:15, secret:true, prog:() => { const h = new Date().getHours(); return ((h >= 5 && h < 7) && getPlayerLevelInfo(playerXp).lv >= 5) ? 1 : 0; } },
+    { id:'sec_t4',   label:'💎 보석 수집광',        desc:'숨겨진 비밀 조건',                target:1000, gold:250, dia:25, secret:true, prog:() => diamonds },
+    { id:'sec_t5',   label:'🪙 만수르 꿈나무',      desc:'숨겨진 비밀 조건',                target:15000, gold:350, dia:35, secret:true, prog:() => metaGold },
+    { id:'sec_t6',   label:'🧬 유전학 박사',        desc:'숨겨진 비밀 조건',                target:24,  gold:500, dia:50, secret:true, prog:() => dexUnlocked.size },
+    { id:'sec_t7',   label:'🏺 고대 유물 탐험가',   desc:'숨겨진 비밀 조건',                target:62,  gold:800, dia:80, secret:true, prog:() => ARTIFACTS.filter((a) => (ownedArtifacts[a.id] || 0) > 0).length },
+    { id:'sec_t8',   label:'⚔️ 쌍신화 수호자',      desc:'숨겨진 비밀 조건',                target:1,   gold:600, dia:60, secret:true, prog:() => (dexUnlocked.has('myth_mom') && dexUnlocked.has('myth_dad') && getPlayerLevelInfo(playerXp).lv >= 10) ? 1 : 0 },
+    { id:'sec_t9',   label:'👑 진정한 마스터',      desc:'숨겨진 비밀 조건',                target:1,   gold:1500, dia:150, secret:true, prog:() => (clearedDiffs.has('normal') && clearedDiffs.has('hard') && clearedDiffs.has('dark') && getPlayerLevelInfo(playerXp).lv >= 15) ? 1 : 0 },
+    { id:'sec_t10',  label:'🎉 개근 수호자',        desc:'숨겨진 비밀 조건',                target:30,  gold:500, dia:50, secret:true, prog:() => { try { return Number(JSON.parse(localStorage.getItem('fcd_attendance') || '{}').count || 0); } catch(e) { return 0; } } }
   ];
   const SECRET_AVATARS = [
-    { id:'sec_av_w10',   name:'숙제 대왕',      rarity:'비밀', img:'assets/boss_w10.png',   prog:() => bestClearedWave >= 10 },
-    { id:'sec_av_w20',   name:'전기요금 괴물',  rarity:'비밀', img:'assets/boss_w20.png',   prog:() => bestClearedWave >= 20 },
-    { id:'sec_av_w30',   name:'야근 부장',      rarity:'비밀', img:'assets/boss_w30.png',   prog:() => bestClearedWave >= 30 },
-    { id:'sec_av_w40',   name:'집안일 대왕',    rarity:'비밀', img:'assets/boss_w40.png',   prog:() => bestClearedWave >= 40 },
-    { id:'sec_av_w45',   name:'잔소리 마왕',    rarity:'비밀', img:'assets/boss_w45.png',   prog:() => bestClearedWave >= 45 },
-    { id:'sec_av_w50',   name:'최종 보스',      rarity:'비밀', img:'assets/boss_w50.png',   prog:() => bestClearedWave >= 50 },
-    { id:'sec_av_mom1',  name:'삐진 엄마',      rarity:'비밀', img:'assets/boss-mom-1.png', prog:() => clearedDiffs.has('normal') },
-    { id:'sec_av_mom2',  name:'분노한 엄마',    rarity:'비밀', img:'assets/boss-mom-2.png', prog:() => clearedDiffs.has('hard') },
-    { id:'sec_av_mom3',  name:'흑화 여왕 엄마', rarity:'비밀', img:'assets/boss-mom-3.png', prog:() => clearedDiffs.has('dark') },
-    { id:'sec_av_belly', name:'뱃살 요정',      rarity:'비밀', img:'assets/mon-belly.png',  prog:() => getPlayerLevelInfo(playerXp).lv >= 6 }
+    { id:'sec_av_w10',   name:'숙제 대왕',      rarity:'비밀', img:'assets/boss_w10.png',   prog:() => bestClearedWave >= 30 },
+    { id:'sec_av_w20',   name:'전기요금 괴물',  rarity:'비밀', img:'assets/boss_w20.png',   prog:() => bestClearedWave >= 50 },
+    { id:'sec_av_w30',   name:'야근 부장',      rarity:'비밀', img:'assets/boss_w30.png',   prog:() => bestClearedWave >= 75 },
+    { id:'sec_av_w40',   name:'집안일 대왕',    rarity:'비밀', img:'assets/boss_w40.png',   prog:() => bestClearedWave >= 100 },
+    { id:'sec_av_w45',   name:'잔소리 마왕',    rarity:'비밀', img:'assets/boss_w45.png',   prog:() => bestClearedWave >= 125 },
+    { id:'sec_av_w50',   name:'최종 보스',      rarity:'비밀', img:'assets/boss_w50.png',   prog:() => bestClearedWave >= 150 },
+    { id:'sec_av_mom1',  name:'삐진 엄마',      rarity:'비밀', img:'assets/boss-mom-1.png', prog:() => clearedDiffs.has('normal') && getPlayerLevelInfo(playerXp).lv >= 5 },
+    { id:'sec_av_mom2',  name:'분노한 엄마',    rarity:'비밀', img:'assets/boss-mom-2.png', prog:() => clearedDiffs.has('hard') && getPlayerLevelInfo(playerXp).lv >= 8 },
+    { id:'sec_av_mom3',  name:'흑화 여왕 엄마', rarity:'비밀', img:'assets/boss-mom-3.png', prog:() => clearedDiffs.has('dark') && getPlayerLevelInfo(playerXp).lv >= 12 },
+    { id:'sec_av_belly', name:'뱃살 요정',      rarity:'비밀', img:'assets/mon-belly.png',  prog:() => getPlayerLevelInfo(playerXp).lv >= 12 }
   ];
+  if (localStorage.getItem('fcd_profile_hard_v2') !== '1') {
+    localStorage.setItem('fcd_equipped_title', 'rookie');
+    localStorage.setItem('fcd_claimed_titles', '["rookie"]');
+    localStorage.setItem('fcd_equipped_avatar', 'newborn');
+    localStorage.setItem('fcd_profile_hard_v2', '1');
+  }
   let equippedTitleId = localStorage.getItem('fcd_equipped_title') || 'rookie';
   let claimedTitleIds = new Set(JSON.parse(localStorage.getItem('fcd_claimed_titles') || '["rookie"]'));
   let equippedAvatarId = localStorage.getItem('fcd_equipped_avatar') || 'newborn';
   function getTitleObj(id) {
     return FAMILY_TITLES.find((t) => t.id === id) || FAMILY_TITLES[0];
   }
+  function getAvatarReqLv(ch) {
+    if (!ch || ch.id === 'newborn') return 1;
+    if (ch.rarity === '신화') return 10;
+    if (ch.rarity === '전설') return 8;
+    if (ch.rarity === '영웅') return 6;
+    if (ch.rarity === '희귀') return 5;
+    return 3;
+  }
   function getAvatarInfo(charId) {
     const sec = SECRET_AVATARS.find((s) => s.id === charId);
-    if (sec) return { id: sec.id, name: sec.name, rarity: sec.rarity, img: sec.img, secret: true, unlocked: !!sec.prog() };
+    if (sec) return { id: sec.id, name: sec.name, rarity: sec.rarity, img: sec.img, secret: true, reqLv: 0, unlocked: !!sec.prog() };
     const ch = CHARACTERS[charId] || CHARACTERS.newborn;
-    return { id: ch.id, name: ch.name, rarity: ch.rarity, img: CHAR_IMG_MAP[ch.id] || 'assets/char-newborn.png', secret: false, unlocked: (ch.id === 'newborn' || dexUnlocked.has(ch.id) || (charLevels[ch.id] || 0) > 0) };
+    const reqLv = getAvatarReqLv(ch);
+    const hasDex = ch.id === 'newborn' || dexUnlocked.has(ch.id) || (charLevels[ch.id] || 0) > 0;
+    const curLv = getPlayerLevelInfo(playerXp).lv;
+    return { id: ch.id, name: ch.name, rarity: ch.rarity, img: CHAR_IMG_MAP[ch.id] || 'assets/char-newborn.png', secret: false, reqLv, unlocked: ch.id === 'newborn' || (hasDex && curLv >= reqLv) };
   }
   function isAvatarUnlocked(charId) {
     return getAvatarInfo(charId).unlocked;
@@ -3856,16 +3873,18 @@
     let bodyHtml = '';
     if (tab === 'avatars') {
       const normalCards = allChars.map((c) => {
-        const has = isAvatarUnlocked(c.id);
+        const cInfo = getAvatarInfo(c.id);
+        const has = cInfo.unlocked;
         const isEq = avId === c.id;
         const img = CHAR_IMG_MAP[c.id] || 'assets/char-newborn.png';
+        const lockText = cInfo.reqLv > 1 ? `Lv.${cInfo.reqLv}+도감` : '도감 등록';
         return `
           <button class="avatar-pick-card" data-avid="${c.id}" ${has ? '' : 'disabled'} style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:2px solid ${isEq ? '#e5a922' : (has ? '#e2c79d' : '#e0d6c8')};background:${isEq ? '#fff6d6' : (has ? '#fffdf7' : '#f1ebe2')};cursor:${has ? 'pointer' : 'not-allowed'};opacity:${has ? 1 : 0.55};">
             <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid ${isEq ? '#e5a922' : '#fff'};background:#ffeec2;box-shadow:0 2px 5px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;">
               <img src="${img}" alt="${c.name}" style="width:100%;height:100%;object-fit:contain;${has ? '' : 'filter:grayscale(1) brightness(0.75);'}" draggable="false">
             </div>
-            <div style="font-family:var(--font-title);font-size:11.5px;color:#4b2c1d;line-height:1.1;">${has ? c.name : '🔒 미보유'}</div>
-            <div style="font-size:10px;font-weight:800;color:${isEq ? '#b86b00' : '#8c6a4a'};">${isEq ? '장착 중' : (has ? c.rarity : '도감 등록')}</div>
+            <div style="font-family:var(--font-title);font-size:11.5px;color:#4b2c1d;line-height:1.1;">${has ? c.name : '🔒 잠김'}</div>
+            <div style="font-size:10px;font-weight:800;color:${isEq ? '#b86b00' : '#8c6a4a'};">${isEq ? '장착 중' : (has ? c.rarity : lockText)}</div>
           </button>
         `;
       }).join('');
